@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import Alert from "@/components/Alert";
 import AuthShell from "@/components/AuthShell";
 import LoginForm from "@/components/LoginForm";
 import { ROLE_HOME } from "@/lib/constants";
@@ -13,11 +14,14 @@ const DEMO_ACCOUNTS = [
   { role: "IT Support", email: "itsupport@labfix.edu", password: "Support123!" },
 ];
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }) {
   // Already logged in? Go to your home page.
   const user = await getSession();
   if (user) redirect(ROLE_HOME[user.role] || "/");
 
+  // Sign-up sends new accounts here with ?registered=1 (it does not log them in).
+  const { registered } = await searchParams;
+  const justRegistered = registered === "1";
   const showDemo = process.env.NODE_ENV !== "production";
 
   return (
@@ -31,7 +35,13 @@ export default async function LoginPage() {
         </>
       }
     >
-      <LoginForm />
+      {justRegistered && (
+        <div className="mb-5">
+          <Alert type="success">Your account has been created. Log in with your new email and password.</Alert>
+        </div>
+      )}
+
+      <LoginForm justRegistered={justRegistered} />
 
       <p className="mt-6 text-sm text-slate-500">
         Forgot your password? Ask IT Support at the computer lab office.

@@ -1,18 +1,33 @@
 "use client";
 // Email + password form. Sends the data to POST /api/auth/login.
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { REGISTERED_EMAIL_KEY } from "@/lib/constants";
 import { inputClass, labelClass } from "@/lib/ui";
 import Alert from "./Alert";
 import SubmitButton from "./SubmitButton";
 
-export default function LoginForm() {
+// justRegistered: the user just signed up. Fill in their email and greet them on Home.
+export default function LoginForm({ justRegistered = false }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!justRegistered) return;
+    let saved = "";
+    try {
+      saved = sessionStorage.getItem(REGISTERED_EMAIL_KEY) || "";
+      sessionStorage.removeItem(REGISTERED_EMAIL_KEY);
+    } catch {}
+    if (saved) {
+      setEmail(saved);
+      document.getElementById("password")?.focus();
+    }
+  }, [justRegistered]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -32,7 +47,9 @@ export default function LoginForm() {
         setLoading(false);
         return;
       }
-      router.replace(data.redirectTo || "/");
+      const home = data.redirectTo || "/";
+      // First login after sign-up: Home shows a welcome message.
+      router.replace(justRegistered && home === "/" ? "/?welcome=1" : home);
       router.refresh();
     } catch {
       setError("Cannot reach the server. Check your connection and try again.");

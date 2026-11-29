@@ -35,7 +35,7 @@ const statusLink = (status) => `/dashboard?status=${encodeURIComponent(status)}`
 
 export default async function HomePage({ searchParams }) {
   const user = await requireUser();
-  // Sign-up sends new accounts here with ?welcome=1.
+  // The first login after sign-up lands here with ?welcome=1.
   const { welcome } = await searchParams;
   return user.role === ROLES.IT_SUPPORT ? <SupportHome user={user} /> : <ReporterHome user={user} welcome={welcome === "1"} />;
 }

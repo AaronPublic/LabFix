@@ -50,7 +50,7 @@ The login page shows these accounts only when `NODE_ENV` is not `"production"`, 
 |---|---|---|
 | `/` | logged in | Home (where login lands). Reporter: open reports + lab status board. IT Support: counts, oldest pending reports, lab status board, recent activity. Logged-out visitors go to `/login` |
 | `/login` | everyone | Email + password login |
-| `/register` | everyone | Create a Reporter account (name, university email, password), then log in automatically |
+| `/register` | everyone | Create a Reporter account (name, university email, password) after a confirm step, then go to `/login` to log in |
 | `/report` | Reporter | Form to report an issue (lab, PC number, issue type, description, photo) |
 | `/my-reports` | Reporter | Your own reports and their status |
 | `/dashboard` | IT Support | Counts, status tabs, lab filter, and a reports table, 5 per page (`?lab=lab-1&status=Pending&page=2`) |

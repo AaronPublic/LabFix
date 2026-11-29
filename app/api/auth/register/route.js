@@ -1,10 +1,10 @@
-// POST /api/auth/register: create a Reporter account, then log in.
+// POST /api/auth/register: create a Reporter account. The user is NOT logged in:
+// they are sent to the login page to log in with their new details.
 import { NextResponse } from "next/server";
 import { createUser } from "@/lib/data";
 import { hashPassword } from "@/lib/password";
 import { checkRegisterAttempt, getClientIp } from "@/lib/rate-limit";
 import { isSameOrigin } from "@/lib/request";
-import { setSessionCookie } from "@/lib/session";
 import { validateRegistration } from "@/lib/validation";
 
 const CONFLICT_ERRORS = {
@@ -26,7 +26,7 @@ export async function POST(request) {
   // Honeypot: a hidden field people never see. Bots fill in every field,
   // so pretend it worked and create nothing.
   if (typeof body?.website === "string" && body.website !== "") {
-    return NextResponse.json({ redirectTo: "/login" });
+    return NextResponse.json({ redirectTo: "/login?registered=1" }, { status: 201 });
   }
 
   if (!checkRegisterAttempt(getClientIp(request))) {
@@ -42,7 +42,7 @@ export async function POST(request) {
     return NextResponse.json({ error: "Please fix the highlighted fields.", errors }, { status: 400 });
   }
 
-  const { user, conflict } = await createUser({
+  const { conflict } = await createUser({
     name: data.name,
     email: data.email,
     passwordHash: hashPassword(data.password),
@@ -51,6 +51,5 @@ export async function POST(request) {
     return NextResponse.json({ error: "Please fix the highlighted fields.", errors: CONFLICT_ERRORS[conflict] }, { status: 409 });
   }
 
-  await setSessionCookie(user);
-  return NextResponse.json({ redirectTo: "/?welcome=1" }, { status: 201 });
+  return NextResponse.json({ redirectTo: "/login?registered=1" }, { status: 201 });
 }
