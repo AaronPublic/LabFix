@@ -88,6 +88,7 @@ LabFix/
 │   ├── Paginated.js              Shows a list a few items at a time (Previous / Next)
 │   ├── PagerControls.js          "1–5 of 12" + arrows (buttons or ?page= links)
 │   ├── Footer.js                 Glass footer
+│   ├── IssueIcon.js              Icon tile per issue type (monitor, power, wifi, keyboard...)
 │   ├── ActivityList.js           Home (IT Support): latest status changes
 │   ├── HomeSection.js            Home: titled card used for each block
 │   ├── ReportButton.js           Yellow "Report an Issue" button

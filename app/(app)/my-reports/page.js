@@ -1,4 +1,5 @@
 import EmptyState from "@/components/EmptyState";
+import IssueIcon from "@/components/IssueIcon";
 import PageHeader from "@/components/PageHeader";
 import Paginated from "@/components/Paginated";
 import RelativeTime from "@/components/RelativeTime";
@@ -39,26 +40,29 @@ export default async function MyReportsPage() {
             // Show the latest IT Support remark (not the reporter's own "Report submitted").
             const itRemark = r.history.length > 1 && latest?.remarks ? latest.remarks : "";
             return (
-              <li key={r.id} className={`flex flex-col p-4 ${cardClass}`}>
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h2 className="font-semibold text-slate-900">{r.issueType}</h2>
-                    <p className="mt-0.5 text-sm text-slate-500">
+              <li key={r.id} className={`group flex flex-col p-5 transition-shadow duration-200 hover:shadow-lg hover:shadow-slate-900/5 ${cardClass}`}>
+                <div className="flex items-start gap-3">
+                  <IssueIcon issueType={r.issueType} status={r.status} size="lg" />
+                  <div className="min-w-0 flex-1">
+                    <h2 className="text-base leading-snug font-semibold text-slate-900">{r.issueType}</h2>
+                    <p className="text-sm text-slate-500">
                       <span className="font-mono text-[13px]">{r.id}</span> · {r.labName} · <span className="whitespace-nowrap">{r.pcNumber}</span>
                     </p>
                   </div>
-                  <StatusBadge status={r.status} />
                 </div>
-                <p className="mt-2 line-clamp-2 text-sm text-slate-700">{r.description}</p>
+                <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-slate-700">{r.description}</p>
                 {itRemark && (
-                  <p className="glass-inset mt-2 truncate rounded-lg px-3 py-1.5 text-sm text-slate-700">
+                  <p className="glass-inset mt-2.5 truncate rounded-lg px-3 py-2 text-sm text-slate-700">
                     <span className="font-medium text-slate-900">IT Support:</span> {itRemark}
                   </p>
                 )}
-                <div className="mt-auto pt-3">
+                <div className="mt-auto pt-3.5">
                   <StatusProgress status={r.status} />
-                  <p className="mt-2.5 border-t border-slate-900/[0.06] pt-2.5 text-xs text-slate-500">
-                    Reported {formatDate(r.createdAt)} · updated <RelativeTime iso={r.updatedAt} />
+                  <p className="mt-3 flex items-center justify-between gap-2 border-t border-slate-900/[0.06] pt-2.5 text-xs text-slate-500">
+                    <StatusBadge status={r.status} />
+                    <span title={`Reported ${formatDate(r.createdAt)}`}>
+                      Updated <RelativeTime iso={r.updatedAt} />
+                    </span>
                   </p>
                 </div>
               </li>

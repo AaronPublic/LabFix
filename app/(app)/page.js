@@ -6,6 +6,7 @@ import Link from "next/link";
 import ActivityList from "@/components/ActivityList";
 import EmptyState from "@/components/EmptyState";
 import HomeSection from "@/components/HomeSection";
+import IssueIcon from "@/components/IssueIcon";
 import LabStatusBoard from "@/components/LabStatusBoard";
 import PageHeader from "@/components/PageHeader";
 import Paginated from "@/components/Paginated";
@@ -23,6 +24,13 @@ import { buttonClass } from "@/lib/ui";
 export const metadata = { title: "Home · LabFix" };
 
 const firstName = (name = "") => name.split(" ")[0];
+
+// Header icons for the Home cards.
+const ICONS = {
+  reports: <path d="M9 12h6M9 16h4M7 3h7l5 5v12a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z" />,
+  waiting: <path d="M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />,
+  activity: <path d="M3 12h4l3 8 4-16 3 8h4" />,
+};
 const statusLink = (status) => `/dashboard?status=${encodeURIComponent(status)}`;
 
 export default async function HomePage() {
@@ -51,11 +59,12 @@ async function ReporterHome({ user }) {
       />
 
       <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-5">
-        <div className="lg:col-span-3">
+        <div className="flex flex-col *:flex-1 lg:col-span-3">
           <HomeSection
             id="open-reports"
             title="Your open reports"
             subtitle="Latest update first"
+            icon={ICONS.reports}
             link={reports.length ? { href: "/my-reports", label: "All my reports" } : null}
           >
             {open.length === 0 ? (
@@ -74,7 +83,7 @@ async function ReporterHome({ user }) {
           </HomeSection>
         </div>
 
-        <div className="lg:col-span-2">
+        <div className="flex flex-col *:flex-1 lg:col-span-2">
           <LabStatusBoard labs={labs} />
         </div>
       </div>
@@ -88,9 +97,10 @@ function OpenReportRow({ report: r }) {
   const itRemark = r.history.length > 1 && latest?.remarks ? latest.remarks : "";
 
   return (
-    <li className="px-4 py-3 sm:px-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+    <li className="px-5 py-4">
+      <div className="flex items-start gap-3">
+        <IssueIcon issueType={r.issueType} status={r.status} />
+        <div className="min-w-0 flex-1">
           <p className="font-medium text-slate-900">{r.issueType}</p>
           <p className="text-sm text-slate-500">
             <span className="font-mono text-[13px]">{r.id}</span> · {r.labName} · <span className="whitespace-nowrap">{r.pcNumber}</span>
@@ -98,18 +108,20 @@ function OpenReportRow({ report: r }) {
         </div>
         <StatusBadge status={r.status} />
       </div>
-      {itRemark && (
-        <p className="glass-inset mt-2 truncate rounded-lg px-3 py-1.5 text-sm text-slate-700">
-          <span className="font-medium text-slate-900">IT Support:</span> {itRemark}
-        </p>
-      )}
-      <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-end sm:gap-6">
-        <div className="w-full sm:max-w-xs">
-          <StatusProgress status={r.status} />
+      <div className="sm:pl-[52px]">
+        {itRemark && (
+          <p className="glass-inset mt-2.5 truncate rounded-lg px-3 py-1.5 text-sm text-slate-700">
+            <span className="font-medium text-slate-900">IT Support:</span> {itRemark}
+          </p>
+        )}
+        <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-end sm:gap-6">
+          <div className="w-full sm:max-w-xs">
+            <StatusProgress status={r.status} />
+          </div>
+          <p className="shrink-0 pb-px text-xs text-slate-500">
+            Updated <RelativeTime iso={r.updatedAt} />
+          </p>
         </div>
-        <p className="shrink-0 pb-px text-xs text-slate-500">
-          Updated <RelativeTime iso={r.updatedAt} />
-        </p>
       </div>
     </li>
   );
@@ -150,8 +162,8 @@ async function SupportHome({ user }) {
         ]}
       />
 
-      <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-3">
-        <HomeSection id="oldest-waiting" title="Oldest waiting" subtitle="Pending, oldest first">
+      <div className="grid grid-cols-1 items-stretch gap-4 lg:min-h-[27.5rem] lg:grid-cols-3">
+        <HomeSection id="oldest-waiting" title="Oldest waiting" subtitle="Pending, oldest first" icon={ICONS.waiting} count={oldestFirst.length}>
           {oldestFirst.length === 0 ? (
             <EmptyState bordered={false} title="Nothing pending" message="Every report has been picked up." />
           ) : (
@@ -160,11 +172,12 @@ async function SupportHome({ user }) {
                 <li key={r.id}>
                   <Link
                     href={`/dashboard/reports/${r.id}`}
-                    className="group flex items-center justify-between gap-3 px-4 py-2.5 transition-colors duration-150 hover:bg-white/60 sm:px-5"
+                    className="group flex items-center gap-3 px-5 py-3.5 transition-colors duration-150 hover:bg-white/60"
                   >
-                    <div className="min-w-0">
+                    <IssueIcon issueType={r.issueType} status={r.status} />
+                    <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-slate-900 group-hover:text-brand-700">{r.issueType}</p>
-                      <p className="truncate text-xs text-slate-500">
+                      <p className="mt-0.5 truncate text-xs text-slate-500">
                         <span className="font-mono">{r.id}</span> · {r.labName} · {r.pcNumber}
                       </p>
                     </div>
@@ -179,7 +192,7 @@ async function SupportHome({ user }) {
           )}
         </HomeSection>
 
-        <HomeSection id="recent-activity" title="Recent activity" subtitle="Latest status changes">
+        <HomeSection id="recent-activity" title="Recent activity" subtitle="Latest status changes" icon={ICONS.activity}>
           {activity.length === 0 ? <EmptyState bordered={false} title="No activity yet" /> : <ActivityList items={activity} />}
         </HomeSection>
 
