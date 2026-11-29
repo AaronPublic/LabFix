@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS users (
   id             VARCHAR(36)  PRIMARY KEY,       -- random UUID
   name           VARCHAR(100) NOT NULL,
   email          VARCHAR(254) NOT NULL UNIQUE,
+  school_id      VARCHAR(20)  NULL UNIQUE,       -- Student / Employee ID (NULL for IT Support)
   role           ENUM('reporter','it_support') NOT NULL,
   password_hash  VARCHAR(200) NOT NULL,          -- "salt:hash" from lib/password.js, never plain text
   created_at     DATETIME NOT NULL DEFAULT (UTC_TIMESTAMP())

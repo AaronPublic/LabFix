@@ -32,6 +32,7 @@ Ready-made files used below:
 | `deploy/nginx-labfix.conf` | Nginx config (Step 8) |
 | `deploy/iam-s3-policy.json` | IAM policy for the photo bucket (Part B) |
 | `db/schema.sql` | Tables + the computer labs (Part C) |
+| `db/migrations/001-add-school-id.sql` | Adds the Student / Employee ID column, only if your tables were made before sign-up existed (Part C) |
 | `db/app-user.sql` | The limited database account the app uses (Part C) |
 | `scripts/create-user.mjs` | Creates login accounts with hashed passwords (Part C) |
 
@@ -167,8 +168,11 @@ cp .env.example .env.local
 SECRET=$(openssl rand -hex 32)
 sed -i "s/^SESSION_SECRET=.*/SESSION_SECRET=$SECRET/" .env.local
 
+# Only your university's emails may create accounts at /register
+sed -i "s/^ALLOWED_EMAIL_DOMAINS=.*/ALLOWED_EMAIL_DOMAINS=ua.edu.ph/" .env.local
+
 chmod 600 .env.local   # only your user can read it
-cat .env.local         # check: SESSION_SECRET is filled in, COOKIE_SECURE=false
+cat .env.local         # check: SESSION_SECRET is filled in, COOKIE_SECURE=false, ALLOWED_EMAIL_DOMAINS is set
 ```
 
 > Keep `COOKIE_SECURE=false` while the site uses plain **HTTP**. If you set it to `true` without HTTPS, the browser will not save the login cookie and login will appear to "do nothing".
@@ -284,6 +288,11 @@ mysql -h <RDS_ENDPOINT> -u admin -p labfix < db/schema.sql
 mysql -h <RDS_ENDPOINT> -u admin -p labfix < db/app-user.sql
 ```
 
+> **Already made the tables before sign-up was added?** Run the migration once to add the Student / Employee ID column:
+> ```bash
+> mysql -h <RDS_ENDPOINT> -u admin -p labfix < db/migrations/001-add-school-id.sql
+> ```
+
 ## C3: Connect the app (settings only, no code changes)
 Download the RDS certificate bundle, so the app checks it is really talking to your database:
 ```bash
@@ -300,13 +309,15 @@ DB_SSL_CA=/home/ec2-user/rds-ca.pem
 ```
 
 ## C4: Create the login accounts
-With MySQL on, the demo accounts no longer exist. Create real ones (the script asks for the password and stores only its hash):
+With MySQL on, the demo accounts no longer exist. **IT Support** accounts can only be made with the script (it asks for the password and stores only its hash):
 ```bash
 cd ~/LabFix
 node --env-file=.env.local scripts/create-user.mjs --role it_support --name "Maria Santos" --email maria@school.edu
-node --env-file=.env.local scripts/create-user.mjs --role reporter   --name "Juan Dela Cruz" --email juan@school.edu
 ```
-`--role` is `reporter` (students and faculty) or `it_support`. Run it once per person.
+Students and faculty create their own **Reporter** accounts at `/register`, using an email from `ALLOWED_EMAIL_DOMAINS`. You can still make one for them with the script:
+```bash
+node --env-file=.env.local scripts/create-user.mjs --role reporter --name "Juan Dela Cruz" --email juan@school.edu --school-id 2021-00123
+```
 
 Then restart and test:
 ```bash

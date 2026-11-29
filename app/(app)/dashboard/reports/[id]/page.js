@@ -83,7 +83,10 @@ export default async function ReportDetailsPage({ params }) {
               <Detail label="PC number">
                 <span className="font-mono text-sm">{report.pcNumber}</span>
               </Detail>
-              <Detail label="Reported by">{report.reporterName}</Detail>
+              <Detail label="Reported by">
+                {report.reporterName}
+                {report.reporterSchoolId && <span className="block font-mono text-xs text-slate-500">ID {report.reporterSchoolId}</span>}
+              </Detail>
               <Detail label="Date reported">{formatDateTime(report.createdAt)}</Detail>
               <Detail label="Last updated">{formatDateTime(report.updatedAt)}</Detail>
             </dl>

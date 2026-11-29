@@ -33,14 +33,16 @@ const ICONS = {
 };
 const statusLink = (status) => `/dashboard?status=${encodeURIComponent(status)}`;
 
-export default async function HomePage() {
+export default async function HomePage({ searchParams }) {
   const user = await requireUser();
-  return user.role === ROLES.IT_SUPPORT ? <SupportHome user={user} /> : <ReporterHome user={user} />;
+  // Sign-up sends new accounts here with ?welcome=1.
+  const { welcome } = await searchParams;
+  return user.role === ROLES.IT_SUPPORT ? <SupportHome user={user} /> : <ReporterHome user={user} welcome={welcome === "1"} />;
 }
 
 // ---------- Reporter ----------
 
-async function ReporterHome({ user }) {
+async function ReporterHome({ user, welcome }) {
   const [reports, labs] = await Promise.all([getReports({ reporterId: user.id }), getLabSummary()]);
   const open = reports
     .filter((r) => r.status !== STATUSES.RESOLVED)
@@ -49,9 +51,11 @@ async function ReporterHome({ user }) {
   return (
     <div>
       <PageHeader
-        title={`Hi, ${firstName(user.name)}`}
+        title={welcome && !reports.length ? `Welcome to LabFix, ${firstName(user.name)}` : `Hi, ${firstName(user.name)}`}
         subtitle={
-          open.length
+          welcome && !reports.length
+            ? "Your account is ready. Spotted a broken PC? Report your first issue."
+            : open.length
             ? `You have ${open.length} open report${open.length === 1 ? "" : "s"}. Here is where each one stands.`
             : "None of your reports are open right now."
         }

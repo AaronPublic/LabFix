@@ -50,6 +50,7 @@ The login page shows these accounts only when `NODE_ENV` is not `"production"`, 
 |---|---|---|
 | `/` | logged in | Home (where login lands). Reporter: open reports + lab status board. IT Support: counts, oldest pending reports, lab status board, recent activity. Logged-out visitors go to `/login` |
 | `/login` | everyone | Email + password login |
+| `/register` | everyone | Create a Reporter account (name, Student / Employee ID, university email, password), then log in automatically |
 | `/report` | Reporter | Form to report an issue (lab, PC number, issue type, description, photo) |
 | `/my-reports` | Reporter | Your own reports and their status |
 | `/dashboard` | IT Support | Counts, status tabs, lab filter, and a reports table, 5 per page (`?lab=lab-1&status=Pending&page=2`) |
@@ -64,6 +65,7 @@ LabFix/
 │   ├── globals.css               Theme: school colors, glass surfaces (glass / glass-dark), login animation, reduced motion
 │   ├── not-found.js              404 page
 │   ├── login/page.js             Login page (shows demo accounts in development)
+│   ├── register/page.js          Create account (Reporters only)
 │   ├── (app)/                    Logged-in pages (the "(app)" group does not appear in URLs)
 │   │   ├── layout.js             Checks the session and shows the Navbar
 │   │   ├── error.js              Friendly error screen
@@ -77,6 +79,7 @@ LabFix/
 │   │       └── reports/[id]/page.js  Report details (IT Support)
 │   └── api/                      Placeholder API (Route Handlers)
 │       ├── auth/login/route.js   POST: log in (rate limited)
+│       ├── auth/register/route.js POST: create a Reporter account (rate limited, honeypot)
 │       ├── auth/logout/route.js  POST: log out
 │       ├── reports/route.js      POST: create report (multipart, with photo)
 │       └── reports/[id]/route.js PATCH: update status + remarks (IT Support only)
@@ -109,13 +112,16 @@ LabFix/
 │   ├── session.js                Signed session cookie + role checks
 │   ├── validation.js             Server-side input + photo validation
 │   ├── password.js               scrypt password hashing
-│   ├── rate-limit.js             Login rate limit (in-memory Map)
+│   ├── rate-limit.js             Login and sign-up rate limits (in-memory Map)
+│   ├── password-rules.js         Password rules + strength meter (used by the form AND the server)
+│   ├── common-passwords.js       Passwords too common to allow
 │   ├── request.js                Same-origin check for POST/PATCH (CSRF protection)
 │   ├── constants.js              Roles, statuses, issue types, limits
 │   ├── status-styles.js          Color of each status (badge, dot, card edge)
 │   ├── ui.js                     Shared button / input / card classes (one look everywhere)
 │   └── format.js                 Date formatting ("Nov 19, 2026", "3 days ago")
 ├── db/schema.sql, db/app-user.sql   MySQL tables + labs, and the limited app account
+├── db/migrations/                Changes for a database made with an older schema.sql
 ├── scripts/create-user.mjs       Creates login accounts (hashed passwords) in MySQL
 ├── deploy/                       Nginx config and IAM policy for AWS
 ├── next.config.mjs               Security headers, poweredByHeader: false
@@ -137,6 +143,15 @@ LabFix/
 9. **No secrets in code**: secrets live in `.env.local`, which `.gitignore` ignores.
 10. **No `dangerouslySetInnerHTML`**. React escapes all text.
 11. **Same-origin check** on POST/PATCH API requests (extra CSRF protection).
+12. **Sign-up** (see below): Reporter role only, university email domains only, NIST-style password rules, 5 sign-ups per hour per IP, and a honeypot field against bots.
+
+## Sign-up rules
+
+- **Who can sign up:** anyone whose email ends in a domain listed in `ALLOWED_EMAIL_DOMAINS` (e.g. `ua.edu.ph`, which also allows `student.ua.edu.ph`). Leave it empty only on your laptop: empty means any email is accepted. **Set it in production.**
+- **Role:** every new account is a **Reporter**. The server never reads a role from the form. IT Support accounts can only be made with `scripts/create-user.mjs`.
+- **Password:** 8 to 128 characters, not a common password, and not containing your name, email name, or ID (NIST 800-63B: length and a block list, no forced symbol rules). The form shows a strength bar and checklist; the server checks the same rules in `lib/password-rules.js`.
+- **Unique:** one account per email and per Student / Employee ID (enforced by `UNIQUE` keys in MySQL).
+- **No email verification yet.** Because of that, sign-up has to say when an email is already registered, which lets someone check whether an email has an account. The sign-up rate limit keeps this slow. Adding a verification code (for example with Amazon SES) would close this gap.
 
 > Note: the mock data and the rate limit live in memory, so they only work correctly with **one** server process. That is fine for one EC2 instance running one PM2 process.
 
