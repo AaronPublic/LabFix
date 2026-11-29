@@ -32,7 +32,6 @@ Ready-made files used below:
 | `deploy/nginx-labfix.conf` | Nginx config (Step 8) |
 | `deploy/iam-s3-policy.json` | IAM policy for the photo bucket (Part B) |
 | `db/schema.sql` | Tables + the computer labs (Part C) |
-| `db/migrations/001-add-school-id.sql` | Adds the Student / Employee ID column, only if your tables were made before sign-up existed (Part C) |
 | `db/app-user.sql` | The limited database account the app uses (Part C) |
 | `scripts/create-user.mjs` | Creates login accounts with hashed passwords (Part C) |
 
@@ -288,11 +287,6 @@ mysql -h <RDS_ENDPOINT> -u admin -p labfix < db/schema.sql
 mysql -h <RDS_ENDPOINT> -u admin -p labfix < db/app-user.sql
 ```
 
-> **Already made the tables before sign-up was added?** Run the migration once to add the Student / Employee ID column:
-> ```bash
-> mysql -h <RDS_ENDPOINT> -u admin -p labfix < db/migrations/001-add-school-id.sql
-> ```
-
 ## C3: Connect the app (settings only, no code changes)
 Download the RDS certificate bundle, so the app checks it is really talking to your database:
 ```bash
@@ -316,7 +310,7 @@ node --env-file=.env.local scripts/create-user.mjs --role it_support --name "Mar
 ```
 Students and faculty create their own **Reporter** accounts at `/register`, using an email from `ALLOWED_EMAIL_DOMAINS`. You can still make one for them with the script:
 ```bash
-node --env-file=.env.local scripts/create-user.mjs --role reporter --name "Juan Dela Cruz" --email juan@school.edu --school-id 2021-00123
+node --env-file=.env.local scripts/create-user.mjs --role reporter --name "Juan Dela Cruz" --email juan@school.edu
 ```
 
 Then restart and test:

@@ -9,7 +9,6 @@ import { validateRegistration } from "@/lib/validation";
 
 const CONFLICT_ERRORS = {
   email: { email: "An account with this email already exists. Log in instead." },
-  schoolId: { schoolId: "This ID is already registered. Ask IT Support if this is a mistake." },
 };
 
 export async function POST(request) {
@@ -46,7 +45,6 @@ export async function POST(request) {
   const { user, conflict } = await createUser({
     name: data.name,
     email: data.email,
-    schoolId: data.schoolId,
     passwordHash: hashPassword(data.password),
   });
   if (conflict) {

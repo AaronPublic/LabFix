@@ -3,14 +3,14 @@
 // The checks here only help the user; the server checks everything again.
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { NAME_MAX, NAME_MIN, PASSWORD_MAX, SCHOOL_ID_PATTERN } from "@/lib/constants";
+import { NAME_MAX, NAME_MIN, PASSWORD_MAX } from "@/lib/constants";
 import { checkPassword, passwordError, passwordStrength } from "@/lib/password-rules";
 import { inputClass, labelClass } from "@/lib/ui";
 import Alert from "./Alert";
 import SubmitButton from "./SubmitButton";
 
-const FIELDS = ["name", "schoolId", "email", "password", "confirmPassword"];
-const EMPTY = { name: "", schoolId: "", email: "", password: "", confirmPassword: "" };
+const FIELDS = ["name", "email", "password"];
+const EMPTY = { name: "", email: "", password: "" };
 
 const STRENGTH = [
   { label: "", bar: "" },
@@ -33,15 +33,12 @@ function FieldError({ id, message }) {
 function checkField(field, values, domain) {
   const name = values.name.trim().replace(/\s+/g, " ");
   const email = values.email.trim().toLowerCase();
-  const schoolId = values.schoolId.trim().toUpperCase();
 
   switch (field) {
     case "name":
       return name.length < NAME_MIN || name.length > NAME_MAX || !/^[\p{L}][\p{L}\p{M} .'-]*$/u.test(name)
         ? "Enter your full name (letters, spaces, . ' - only)."
         : "";
-    case "schoolId":
-      return SCHOOL_ID_PATTERN.test(schoolId) ? "" : "Use 4 to 20 letters, numbers, or dashes, e.g. 2021-00123.";
     case "email": {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "Enter a valid email address.";
       const host = email.split("@").pop();
@@ -49,9 +46,7 @@ function checkField(field, values, domain) {
       return "";
     }
     case "password":
-      return passwordError(values.password, { name, email, schoolId });
-    case "confirmPassword":
-      return values.confirmPassword && values.confirmPassword === values.password ? "" : "Passwords do not match.";
+      return passwordError(values.password, { name, email });
     default:
       return "";
   }
@@ -80,7 +75,7 @@ export default function RegisterForm({ domain }) {
   const [formError, setFormError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const details = { name: values.name, email: values.email, schoolId: values.schoolId };
+  const details = { name: values.name, email: values.email };
   const rules = checkPassword(values.password, details);
   const strength = passwordStrength(values.password, details);
 
@@ -89,9 +84,6 @@ export default function RegisterForm({ domain }) {
     setValues(next);
     // Once a field has been left, re-check it as the user types so the error clears right away.
     if (touched[field]) setErrors((prev) => ({ ...prev, [field]: checkField(field, next, domain) }));
-    if (field === "password" && touched.confirmPassword) {
-      setErrors((prev) => ({ ...prev, confirmPassword: checkField("confirmPassword", next, domain) }));
-    }
   }
 
   function leave(field) {
@@ -166,29 +158,6 @@ export default function RegisterForm({ domain }) {
       </div>
 
       <div>
-        <label htmlFor="schoolId" className={labelClass}>
-          Student / Employee ID
-        </label>
-        <input
-          {...field("schoolId")}
-          className={`${inputClass(errors.schoolId)} font-mono uppercase placeholder:normal-case`}
-          type="text"
-          autoComplete="off"
-          autoCapitalize="characters"
-          spellCheck={false}
-          maxLength={20}
-          placeholder="2021-00123"
-          aria-describedby={describedBy("schoolId", true)}
-        />
-        {!errors.schoolId && (
-          <p id="schoolId-hint" className="mt-1.5 text-xs text-slate-500">
-            As shown on your school ID.
-          </p>
-        )}
-        <FieldError id="schoolId-error" message={errors.schoolId} />
-      </div>
-
-      <div>
         <label htmlFor="email" className={labelClass}>
           University email
         </label>
@@ -256,20 +225,6 @@ export default function RegisterForm({ domain }) {
           <p className="mt-2 text-xs text-slate-500">Tip: a short phrase of 3 or 4 random words is long and easy to remember.</p>
         </div>
         <FieldError id="password-error" message={errors.password} />
-      </div>
-
-      <div>
-        <label htmlFor="confirmPassword" className={labelClass}>
-          Confirm password
-        </label>
-        <input
-          {...field("confirmPassword")}
-          type={showPassword ? "text" : "password"}
-          autoComplete="new-password"
-          maxLength={PASSWORD_MAX}
-          aria-describedby={describedBy("confirmPassword")}
-        />
-        <FieldError id="confirmPassword-error" message={errors.confirmPassword} />
       </div>
 
       {/* Honeypot: hidden from people and screen readers; bots fill it in. */}

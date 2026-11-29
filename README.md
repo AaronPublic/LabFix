@@ -50,7 +50,7 @@ The login page shows these accounts only when `NODE_ENV` is not `"production"`, 
 |---|---|---|
 | `/` | logged in | Home (where login lands). Reporter: open reports + lab status board. IT Support: counts, oldest pending reports, lab status board, recent activity. Logged-out visitors go to `/login` |
 | `/login` | everyone | Email + password login |
-| `/register` | everyone | Create a Reporter account (name, Student / Employee ID, university email, password), then log in automatically |
+| `/register` | everyone | Create a Reporter account (name, university email, password), then log in automatically |
 | `/report` | Reporter | Form to report an issue (lab, PC number, issue type, description, photo) |
 | `/my-reports` | Reporter | Your own reports and their status |
 | `/dashboard` | IT Support | Counts, status tabs, lab filter, and a reports table, 5 per page (`?lab=lab-1&status=Pending&page=2`) |
@@ -121,7 +121,6 @@ LabFix/
 │   ├── ui.js                     Shared button / input / card classes (one look everywhere)
 │   └── format.js                 Date formatting ("Nov 19, 2026", "3 days ago")
 ├── db/schema.sql, db/app-user.sql   MySQL tables + labs, and the limited app account
-├── db/migrations/                Changes for a database made with an older schema.sql
 ├── scripts/create-user.mjs       Creates login accounts (hashed passwords) in MySQL
 ├── deploy/                       Nginx config and IAM policy for AWS
 ├── next.config.mjs               Security headers, poweredByHeader: false
@@ -149,8 +148,8 @@ LabFix/
 
 - **Who can sign up:** anyone whose email ends in a domain listed in `ALLOWED_EMAIL_DOMAINS` (e.g. `ua.edu.ph`, which also allows `student.ua.edu.ph`). Leave it empty only on your laptop: empty means any email is accepted. **Set it in production.**
 - **Role:** every new account is a **Reporter**. The server never reads a role from the form. IT Support accounts can only be made with `scripts/create-user.mjs`.
-- **Password:** 8 to 128 characters, not a common password, and not containing your name, email name, or ID (NIST 800-63B: length and a block list, no forced symbol rules). The form shows a strength bar and checklist; the server checks the same rules in `lib/password-rules.js`.
-- **Unique:** one account per email and per Student / Employee ID (enforced by `UNIQUE` keys in MySQL).
+- **Password:** 8 to 128 characters, not a common password, and not containing your name or email name (NIST 800-63B: length and a block list, no forced symbol rules). The form shows a strength bar and checklist; the server checks the same rules in `lib/password-rules.js`.
+- **Unique:** one account per email (enforced by a `UNIQUE` key in MySQL).
 - **No email verification yet.** Because of that, sign-up has to say when an email is already registered, which lets someone check whether an email has an account. The sign-up rate limit keeps this slow. Adding a verification code (for example with Amazon SES) would close this gap.
 
 > Note: the mock data and the rate limit live in memory, so they only work correctly with **one** server process. That is fine for one EC2 instance running one PM2 process.

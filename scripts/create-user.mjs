@@ -2,7 +2,7 @@
 //
 // Usage (on the EC2 server, inside the project folder):
 //   node --env-file=.env.local scripts/create-user.mjs --role it_support --name "Maria Santos" --email maria@school.edu
-//   node --env-file=.env.local scripts/create-user.mjs --role reporter   --name "Juan Dela Cruz" --email juan@school.edu --school-id 2021-00123
+//   node --env-file=.env.local scripts/create-user.mjs --role reporter   --name "Juan Dela Cruz" --email juan@school.edu
 //
 // Students and faculty can also sign up themselves at /register (Reporter only).
 // IT Support accounts can ONLY be made with this script.
@@ -79,18 +79,16 @@ function fail(message) {
 }
 
 const { values } = parseArgs({
-  options: { role: { type: "string" }, name: { type: "string" }, email: { type: "string" }, "school-id": { type: "string" } },
+  options: { role: { type: "string" }, name: { type: "string" }, email: { type: "string" } },
 });
 
 const role = values.role;
 const name = values.name?.trim();
 const email = values.email?.trim().toLowerCase();
-const schoolId = values["school-id"]?.trim().toUpperCase() || null;
 
 if (!ROLES.includes(role)) fail(`--role must be one of: ${ROLES.join(", ")}`);
 if (!name) fail('--name is required, e.g. --name "Maria Santos"');
 if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail("--email must be a valid email address");
-if (schoolId && !/^[A-Z0-9-]{4,20}$/.test(schoolId)) fail("--school-id must be 4 to 20 letters, numbers, or dashes");
 if (!process.env.DB_HOST) fail("DB_HOST is not set. Run with: node --env-file=.env.local scripts/create-user.mjs ...");
 
 const password = await askHidden("Password (at least 8 characters): ");
@@ -115,17 +113,16 @@ const conn = await mysql.createConnection({
 });
 
 try {
-  await conn.query("INSERT INTO users (id, name, email, school_id, role, password_hash) VALUES (?, ?, ?, ?, ?, ?)", [
+  await conn.query("INSERT INTO users (id, name, email, role, password_hash) VALUES (?, ?, ?, ?, ?)", [
     crypto.randomUUID(),
     name,
     email,
-    schoolId,
     role,
     hashPassword(password),
   ]);
   console.log(`Created ${role} account for ${name} <${email}>.`);
 } catch (error) {
-  fail(error.code === "ER_DUP_ENTRY" ? `An account with this email or school ID already exists.` : error.message);
+  fail(error.code === "ER_DUP_ENTRY" ? `An account with ${email} already exists.` : error.message);
 } finally {
   await conn.end();
 }
