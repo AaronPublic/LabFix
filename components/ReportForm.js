@@ -1,15 +1,14 @@
 "use client";
 // The "Report an Issue" form. Sends multipart form data to POST /api/reports.
 // The browser checks here are only for convenience. The server checks everything again.
+//
+// config = the form settings the Admin edits (lib/report-form.js): field text,
+// issue types, custom fields and whether a photo is required.
+// preview = true on the Admin's editor: the form works but can't be submitted.
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import {
-  ALLOWED_PHOTO_TYPES,
-  DESCRIPTION_MAX,
-  DESCRIPTION_MIN,
-  ISSUE_TYPES,
-  MAX_PHOTO_BYTES,
-} from "@/lib/constants";
+import { ALLOWED_PHOTO_TYPES, DESCRIPTION_MAX, DESCRIPTION_MIN, MAX_PHOTO_BYTES } from "@/lib/constants";
+import { FORM_LIMITS } from "@/lib/report-form";
 import { buttonClass, cardClass, inputClass, labelClass, textareaClass } from "@/lib/ui";
 import Alert from "./Alert";
 import IssueIcon from "./IssueIcon";
@@ -56,11 +55,102 @@ const NEXT_STEPS = [
   "Follow every update on My Reports.",
 ];
 
-export default function ReportForm({ labs }) {
+function Hint({ id, children }) {
+  if (!children) return null;
+  return (
+    <p id={id} className="mt-1.5 text-xs text-slate-500">
+      {children}
+    </p>
+  );
+}
+
+// One custom field added by the Admin. name/id = "custom_<fieldId>".
+function CustomField({ field, value, onChange, error }) {
+  const key = `custom_${field.id}`;
+  const described = [field.hint && `${key}-hint`, error && `${key}-error`].filter(Boolean).join(" ") || undefined;
+  const label = (
+    <>
+      {field.label} {field.required ? <Required /> : <span className="font-normal text-slate-500">(optional)</span>}
+    </>
+  );
+
+  if (field.type === "yesno") {
+    return (
+      <fieldset aria-describedby={described}>
+        <legend className={labelClass}>{label}</legend>
+        <div className="flex gap-2.5">
+          {["yes", "no"].map((option, i) => {
+            const selected = value === option;
+            return (
+              <label
+                key={option}
+                className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-lg border px-4 text-sm font-medium select-none has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-600 sm:flex-none sm:min-w-24 ${
+                  selected ? "border-brand-600 bg-brand-50/80 text-brand-900 ring-2 ring-brand-600/15" : error ? "border-crimson-300 bg-white/60 text-slate-700" : "border-slate-200 bg-white/60 text-slate-700 hover:border-slate-300"
+                }`}
+              >
+                <input
+                  id={i === 0 ? key : undefined}
+                  type="radio"
+                  name={key}
+                  value={option}
+                  checked={selected}
+                  onChange={() => onChange(option)}
+                  className="sr-only"
+                />
+                {option === "yes" ? "Yes" : "No"}
+              </label>
+            );
+          })}
+        </div>
+        <Hint id={`${key}-hint`}>{field.hint}</Hint>
+        <FieldError id={`${key}-error`} message={error} />
+      </fieldset>
+    );
+  }
+
+  const common = {
+    id: key,
+    name: key,
+    value,
+    onChange: (e) => onChange(e.target.value),
+    "aria-invalid": Boolean(error),
+    "aria-describedby": described,
+  };
+  return (
+    <div>
+      <label htmlFor={key} className={labelClass}>
+        {label}
+      </label>
+      {field.type === "select" ? (
+        <select {...common} className={`${inputClass(error)} sm:min-h-11`}>
+          <option value="">Select an option</option>
+          {field.options.map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
+        </select>
+      ) : field.type === "textarea" ? (
+        <textarea {...common} rows={3} maxLength={FORM_LIMITS.textareaAnswer} placeholder={field.placeholder} className={textareaClass(error)} />
+      ) : (
+        <input {...common} type="text" maxLength={FORM_LIMITS.textAnswer} placeholder={field.placeholder} autoComplete="off" className={`${inputClass(error)} sm:min-h-11`} />
+      )}
+      <Hint id={`${key}-hint`}>{field.hint}</Hint>
+      <FieldError id={`${key}-error`} message={error} />
+    </div>
+  );
+}
+
+export default function ReportForm({ labs, config, preview = false }) {
+  const { core, photoRequired } = config;
+  const issueTypes = config.issueTypes.filter((t) => t.active);
+  const customFields = config.customFields.filter((f) => f.active);
+
   const [labId, setLabId] = useState("");
   const [pcNumber, setPcNumber] = useState("");
   const [issueType, setIssueType] = useState("");
   const [description, setDescription] = useState("");
+  const [custom, setCustom] = useState({}); // { [fieldId]: value }
   const [photo, setPhoto] = useState(null);
   const [previewUrl, setPreviewUrl] = useState("");
 
@@ -114,9 +204,17 @@ export default function ReportForm({ labs }) {
     if (len < DESCRIPTION_MIN || len > DESCRIPTION_MAX) {
       found.description = `Description must be ${DESCRIPTION_MIN} to ${DESCRIPTION_MAX} characters.`;
     }
-    if (!photo) found.photo = "Please attach a photo of the problem.";
+    for (const field of customFields) {
+      const value = (custom[field.id] || "").trim();
+      if (field.required && !value) {
+        found[`custom_${field.id}`] = field.type === "text" || field.type === "textarea" ? "This field is required." : "Please choose an option.";
+      }
+    }
+    if (photoRequired && !photo) found.photo = "Please attach a photo of the problem.";
     return found;
   }
+
+  const fieldOrder = ["labId", "pcNumber", "issueType", "description", ...customFields.map((f) => `custom_${f.id}`), "photo"];
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -127,8 +225,12 @@ export default function ReportForm({ labs }) {
     if (Object.keys(found).length > 0) {
       setFormError("Please fix the highlighted fields.");
       // Move focus to the first field with a problem.
-      const first = ["labId", "pcNumber", "issueType", "description", "photo"].find((f) => found[f]);
+      const first = fieldOrder.find((f) => found[f]);
       document.getElementById(first === "issueType" ? "issueType-0" : first)?.focus();
+      return;
+    }
+    if (preview) {
+      setFormError("This is a preview. Reports can't be sent from here.");
       return;
     }
 
@@ -137,7 +239,10 @@ export default function ReportForm({ labs }) {
     formData.append("pcNumber", pcNumber.trim());
     formData.append("issueType", issueType);
     formData.append("description", description.trim());
-    formData.append("photo", photo);
+    for (const field of customFields) {
+      if (custom[field.id]) formData.append(`custom_${field.id}`, custom[field.id].trim());
+    }
+    if (photo) formData.append("photo", photo);
 
     setLoading(true);
     try {
@@ -167,6 +272,7 @@ export default function ReportForm({ labs }) {
     setPcNumber("");
     setIssueType("");
     setDescription("");
+    setCustom({});
     removePhoto();
     setErrors({});
     setFormError("");
@@ -215,11 +321,11 @@ export default function ReportForm({ labs }) {
         )}
 
         {/* Step 1: where */}
-        <Step number="1" title="Where is the computer?" hint="Choose the lab and type the number on the PC's label.">
+        <Step number="1" title="Where is the computer?" hint={core.labId.hint}>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="labId" className={labelClass}>
-                Lab <Required />
+                {core.labId.label} <Required />
               </label>
               <select
                 id="labId"
@@ -229,7 +335,7 @@ export default function ReportForm({ labs }) {
                 aria-describedby={describedBy("labId")}
                 className={`${inputClass(errors.labId)} sm:min-h-11`}
               >
-                <option value="">Select a lab</option>
+                <option value="">{core.labId.placeholder || "Select a lab"}</option>
                 {labs.map((lab) => (
                   <option key={lab.id} value={lab.id}>
                     {lab.name} ({lab.building})
@@ -241,7 +347,7 @@ export default function ReportForm({ labs }) {
 
             <div>
               <label htmlFor="pcNumber" className={labelClass}>
-                PC number <Required />
+                {core.pcNumber.label} <Required />
               </label>
               <input
                 id="pcNumber"
@@ -249,26 +355,27 @@ export default function ReportForm({ labs }) {
                 maxLength={10}
                 value={pcNumber}
                 onChange={(e) => setPcNumber(e.target.value.toUpperCase())}
-                placeholder="e.g. PC-12"
+                placeholder={core.pcNumber.placeholder}
                 autoCapitalize="characters"
                 autoComplete="off"
                 aria-invalid={Boolean(errors.pcNumber)}
                 aria-describedby={describedBy("pcNumber")}
                 className={`${inputClass(errors.pcNumber)} font-mono sm:min-h-11`}
               />
+              <Hint id="pcNumber-hint">{core.pcNumber.hint}</Hint>
               <FieldError id="pcNumber-error" message={errors.pcNumber} />
             </div>
           </div>
         </Step>
 
         {/* Step 2: what */}
-        <Step number="2" title="What is the problem?" hint="Pick the closest match, then describe what you saw.">
+        <Step number="2" title="What is the problem?" hint={core.issueType.hint}>
           <fieldset aria-describedby={describedBy("issueType")}>
             <legend className={labelClass}>
-              Issue type <Required />
+              {core.issueType.label} <Required />
             </legend>
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-              {ISSUE_TYPES.map((type, i) => {
+              {issueTypes.map(({ name: type }, i) => {
                 const selected = issueType === type;
                 return (
                   <label
@@ -309,7 +416,7 @@ export default function ReportForm({ labs }) {
           <div className="mt-6">
             <div className="mb-1.5 flex items-center justify-between">
               <label htmlFor="description" className="text-sm font-medium text-slate-900">
-                Description <Required />
+                {core.description.label} <Required />
               </label>
               <span className={`tabular text-xs ${descLength > DESCRIPTION_MAX ? "text-crimson-700" : "text-slate-500"}`}>
                 {descLength}/{DESCRIPTION_MAX}
@@ -321,20 +428,39 @@ export default function ReportForm({ labs }) {
               maxLength={DESCRIPTION_MAX}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="What happened? For example: the monitor stays black even when the PC is on."
+              placeholder={core.description.placeholder}
               aria-invalid={Boolean(errors.description)}
               aria-describedby={describedBy("description")}
               className={textareaClass(errors.description)}
             />
+            <Hint id="description-hint">{core.description.hint}</Hint>
             <FieldError id="description-error" message={errors.description} />
           </div>
         </Step>
+
+        {/* Step 3: extra questions the Admin added (only when there are any) */}
+        {customFields.length > 0 && (
+          <Step number="3" title="A few more details">
+            <div className="grid gap-5 sm:grid-cols-2">
+              {customFields.map((field) => (
+                <div key={field.id} className={field.type === "textarea" ? "sm:col-span-2" : ""}>
+                  <CustomField
+                    field={field}
+                    value={custom[field.id] || ""}
+                    onChange={(value) => setCustom((c) => ({ ...c, [field.id]: value }))}
+                    error={errors[`custom_${field.id}`]}
+                  />
+                </div>
+              ))}
+            </div>
+          </Step>
+        )}
       </div>
 
       {/* Right card: photo + submit */}
       <div className={`flex flex-col lg:sticky lg:top-24 ${cardClass}`}>
         {/* Step 3: photo */}
-        <Step number="3" title="Add a photo" hint="A clear photo helps IT Support fix it faster.">
+        <Step number={customFields.length > 0 ? "4" : "3"} title={core.photo.label} hint={core.photo.hint}>
           {previewUrl ? (
             <div className="glass-inset overflow-hidden rounded-xl">
               <img src={previewUrl} alt="Preview of the selected photo" className="mx-auto max-h-64 w-auto object-contain" />
@@ -361,7 +487,7 @@ export default function ReportForm({ labs }) {
                 </svg>
               </span>
               <span className="text-[15px] font-semibold text-slate-900">
-                Take or choose a photo <Required />
+                Take or choose a photo {photoRequired ? <Required /> : <span className="font-normal text-slate-500">(optional)</span>}
               </span>
               <span className="mt-1 text-xs text-slate-500">JPEG, PNG, or WEBP · up to 5 MB</span>
             </label>
@@ -380,7 +506,7 @@ export default function ReportForm({ labs }) {
 
         <div className="border-t border-slate-900/[0.06] px-5 pt-5 pb-6 sm:px-7">
           <SubmitButton loading={loading} loadingText="Submitting..." variant="accent" className="min-h-12 w-full text-[15px] sm:min-h-12">
-            Submit report
+            {preview ? "Submit report (preview)" : "Submit report"}
           </SubmitButton>
           <p className="mt-2 text-center text-xs text-slate-500">
             <span className="text-crimson-600">*</span> Required

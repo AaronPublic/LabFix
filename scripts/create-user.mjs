@@ -1,11 +1,13 @@
 // Creates a LabFix account in the MySQL database.
 //
 // Usage (on the EC2 server, inside the project folder):
+//   node --env-file=.env.local scripts/create-user.mjs --role admin      --name "Ana Reyes" --email ana@school.edu
 //   node --env-file=.env.local scripts/create-user.mjs --role it_support --name "Maria Santos" --email maria@school.edu
 //   node --env-file=.env.local scripts/create-user.mjs --role reporter   --name "Juan Dela Cruz" --email juan@school.edu
 //
-// Students and faculty can also sign up themselves at /register (Reporter only).
-// IT Support accounts can ONLY be made with this script.
+// You need this script for the FIRST Admin. After that, the Admin can make
+// any account from the web app (/admin/users). Students and faculty can also
+// sign up themselves at /register (Reporter only).
 //
 // It asks for the password (typed text is hidden) and stores only its
 // scrypt hash, never the password itself.
@@ -15,7 +17,7 @@ import { parseArgs } from "node:util";
 import mysql from "mysql2/promise";
 
 const KEY_LENGTH = 64; // must match lib/password.js
-const ROLES = ["reporter", "it_support"];
+const ROLES = ["reporter", "it_support", "admin"];
 
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString("hex");

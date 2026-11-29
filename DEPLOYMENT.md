@@ -32,6 +32,7 @@ Ready-made files used below:
 | `deploy/nginx-labfix.conf` | Nginx config (Step 8) |
 | `deploy/iam-s3-policy.json` | IAM policy for the photo bucket (Part B) |
 | `db/schema.sql` | Tables + the computer labs (Part C) |
+| `db/migrations/002-admin.sql` | Upgrades a database made before the Admin role existed (Part C, C2) |
 | `db/app-user.sql` | The limited database account the app uses (Part C) |
 | `scripts/create-user.mjs` | Creates login accounts with hashed passwords (Part C) |
 
@@ -287,6 +288,11 @@ mysql -h <RDS_ENDPOINT> -u admin -p labfix < db/schema.sql
 mysql -h <RDS_ENDPOINT> -u admin -p labfix < db/app-user.sql
 ```
 
+**Already have a LabFix database from an older version?** Don't run `schema.sql` again (it won't change existing tables). Take an RDS snapshot, then run the migration once. It adds the Admin role, account deactivation, the audit log (with your old report history copied in) and the report form settings:
+```bash
+mysql -h <RDS_ENDPOINT> -u admin -p labfix < db/migrations/002-admin.sql
+```
+
 ## C3: Connect the app (settings only, no code changes)
 Download the RDS certificate bundle, so the app checks it is really talking to your database:
 ```bash
@@ -303,15 +309,16 @@ DB_SSL_CA=/home/ec2-user/rds-ca.pem
 ```
 
 ## C4: Create the login accounts
-With MySQL on, the demo accounts no longer exist. **IT Support** accounts can only be made with the script (it asks for the password and stores only its hash):
+With MySQL on, the demo accounts no longer exist. Create the **first Admin** with the script (it asks for the password and stores only its hash):
 ```bash
 cd ~/LabFix
+node --env-file=.env.local scripts/create-user.mjs --role admin --name "Ana Reyes" --email ana@school.edu
+```
+Then log in as that Admin and make the **IT Support** (and any other Admin) accounts on **Users** (`/admin/users`). The script still works for any role if you prefer it:
+```bash
 node --env-file=.env.local scripts/create-user.mjs --role it_support --name "Maria Santos" --email maria@school.edu
 ```
-Students and faculty create their own **Reporter** accounts at `/register`, using an email from `ALLOWED_EMAIL_DOMAINS`. You can still make one for them with the script:
-```bash
-node --env-file=.env.local scripts/create-user.mjs --role reporter --name "Juan Dela Cruz" --email juan@school.edu
-```
+Students and faculty create their own **Reporter** accounts at `/register`, using an email from `ALLOWED_EMAIL_DOMAINS`.
 
 Then restart and test:
 ```bash

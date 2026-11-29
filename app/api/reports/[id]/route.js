@@ -1,14 +1,14 @@
-// PATCH /api/reports/[id]: IT Support updates a report's status and remarks.
+// PATCH /api/reports/[id]: IT Support or Admin updates a report's status and remarks.
 import { NextResponse } from "next/server";
-import { ROLES } from "@/lib/constants";
+import { STAFF_ROLES } from "@/lib/constants";
 import { getReportById, updateReportStatus } from "@/lib/data";
 import { isSameOrigin } from "@/lib/request";
 import { requireApiRole } from "@/lib/session";
 import { validateStatusUpdate } from "@/lib/validation";
 
 export async function PATCH(request, { params }) {
-  // Only logged-in IT Support staff (401 / 403 otherwise).
-  const { user, error } = await requireApiRole(ROLES.IT_SUPPORT);
+  // Only logged-in staff (IT Support or Admin) (401 / 403 otherwise).
+  const { user, error } = await requireApiRole(STAFF_ROLES);
   if (error) return error;
 
   if (!isSameOrigin(request)) {

@@ -1,7 +1,8 @@
 // POST /api/auth/register: create a Reporter account. The user is NOT logged in:
 // they are sent to the login page to log in with their new details.
 import { NextResponse } from "next/server";
-import { createUser } from "@/lib/data";
+import { AUDIT_ACTIONS } from "@/lib/constants";
+import { createUser, logAudit } from "@/lib/data";
 import { hashPassword } from "@/lib/password";
 import { checkRegisterAttempt, getClientIp } from "@/lib/rate-limit";
 import { isSameOrigin } from "@/lib/request";
@@ -42,7 +43,7 @@ export async function POST(request) {
     return NextResponse.json({ error: "Please fix the highlighted fields.", errors }, { status: 400 });
   }
 
-  const { conflict } = await createUser({
+  const { user, conflict } = await createUser({
     name: data.name,
     email: data.email,
     passwordHash: hashPassword(data.password),
@@ -51,5 +52,13 @@ export async function POST(request) {
     return NextResponse.json({ error: "Please fix the highlighted fields.", errors: CONFLICT_ERRORS[conflict] }, { status: 409 });
   }
 
+  await logAudit({
+    actor: user,
+    action: AUDIT_ACTIONS.SIGNED_UP,
+    targetType: "user",
+    targetId: user.id,
+    summary: `${user.name} signed up (${user.email})`,
+    ip: getClientIp(request),
+  });
   return NextResponse.json({ redirectTo: "/login?registered=1" }, { status: 201 });
 }

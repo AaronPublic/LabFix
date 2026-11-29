@@ -1,7 +1,8 @@
 // Home ("/"): a different overview for each role. Sized to fit one screen;
 // longer lists page with Previous / Next instead of scrolling.
 //   Reporter   -> their open reports + which lab PCs are already reported
-//   IT Support -> counts, the oldest pending reports, recent activity, lab hot spots
+//   IT Support -> counts, the oldest pending reports, reports in progress, lab hot spots
+//   Admin      -> the same, plus a users tile, and the audit log instead of "in progress"
 import Link from "next/link";
 import ActivityList from "@/components/ActivityList";
 import EmptyState from "@/components/EmptyState";
@@ -16,7 +17,7 @@ import StatGrid from "@/components/StatGrid";
 import StatusBadge from "@/components/StatusBadge";
 import StatusProgress from "@/components/StatusProgress";
 import { ROLES, STATUSES } from "@/lib/constants";
-import { getLabSummary, getRecentActivity, getReportStats, getReports } from "@/lib/data";
+import { getAuditLog, getLabSummary, getReportStats, getReports, getUserCounts } from "@/lib/data";
 import { formatAge } from "@/lib/format";
 import { requireUser } from "@/lib/session";
 import { buttonClass } from "@/lib/ui";
@@ -30,6 +31,7 @@ const ICONS = {
   reports: <path d="M9 12h6M9 16h4M7 3h7l5 5v12a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z" />,
   waiting: <path d="M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />,
   activity: <path d="M3 12h4l3 8 4-16 3 8h4" />,
+  progress: <path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5z" />,
 };
 const statusLink = (status) => `/dashboard?status=${encodeURIComponent(status)}`;
 
@@ -37,7 +39,9 @@ export default async function HomePage({ searchParams }) {
   const user = await requireUser();
   // The first login after sign-up lands here with ?welcome=1.
   const { welcome } = await searchParams;
-  return user.role === ROLES.IT_SUPPORT ? <SupportHome user={user} /> : <ReporterHome user={user} welcome={welcome === "1"} />;
+  if (user.role === ROLES.ADMIN) return <StaffHome user={user} admin />;
+  if (user.role === ROLES.IT_SUPPORT) return <StaffHome user={user} />;
+  return <ReporterHome user={user} welcome={welcome === "1"} />;
 }
 
 // ---------- Reporter ----------
@@ -131,16 +135,22 @@ function OpenReportRow({ report: r }) {
   );
 }
 
-// ---------- IT Support ----------
+// ---------- IT Support and Admin ----------
+// Both see the counts, the oldest waiting reports and the lab board.
+// The middle card differs: IT Support sees the reports being worked on,
+// the Admin sees the newest audit log entries (only the Admin sees the log).
 
-async function SupportHome({ user }) {
-  const [stats, pending, labs, activity] = await Promise.all([
+async function StaffHome({ user, admin = false }) {
+  const [stats, pending, labs, inProgress, audit, userCounts] = await Promise.all([
     getReportStats(),
     getReports({ status: STATUSES.PENDING }),
     getLabSummary(),
-    getRecentActivity(20),
+    admin ? [] : getReports({ status: STATUSES.IN_PROGRESS }),
+    admin ? getAuditLog({ limit: 20 }) : null,
+    admin ? getUserCounts() : null,
   ]);
   const oldestFirst = [...pending].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const staleFirst = [...inProgress].sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
 
   return (
     <div>
@@ -163,6 +173,18 @@ async function SupportHome({ user }) {
           { label: "Pending", value: stats.pending, status: STATUSES.PENDING, href: statusLink(STATUSES.PENDING) },
           { label: "In Progress", value: stats.inProgress, status: STATUSES.IN_PROGRESS, href: statusLink(STATUSES.IN_PROGRESS) },
           { label: "Resolved", value: stats.resolvedLast7Days, status: STATUSES.RESOLVED, note: "last 7 days", href: statusLink(STATUSES.RESOLVED) },
+          ...(admin
+            ? [
+                {
+                  label: "Active users",
+                  value: userCounts.total,
+                  tone: "users",
+                  note: `${userCounts[ROLES.IT_SUPPORT] || 0} IT · ${userCounts[ROLES.ADMIN] || 0} admin`,
+                  href: "/admin/users",
+                  linkLabel: "Manage users",
+                },
+              ]
+            : []),
         ]}
       />
 
@@ -196,9 +218,46 @@ async function SupportHome({ user }) {
           )}
         </HomeSection>
 
-        <HomeSection id="recent-activity" title="Recent activity" subtitle="Latest status changes" icon={ICONS.activity}>
-          {activity.length === 0 ? <EmptyState bordered={false} title="No activity yet" /> : <ActivityList items={activity} />}
-        </HomeSection>
+        {admin ? (
+          <HomeSection
+            id="recent-audit"
+            title="Audit log"
+            subtitle="Newest events"
+            icon={ICONS.activity}
+            link={{ href: "/admin/audit", label: "See all" }}
+          >
+            {audit.items.length === 0 ? <EmptyState bordered={false} title="Nothing logged yet" /> : <ActivityList items={audit.items} />}
+          </HomeSection>
+        ) : (
+          <HomeSection id="in-progress" title="In progress" subtitle="Longest without an update first" icon={ICONS.progress} count={staleFirst.length}>
+            {staleFirst.length === 0 ? (
+              <EmptyState bordered={false} title="Nothing in progress" message="Pick up a pending report to get started." />
+            ) : (
+              <Paginated pageSize={4} label="in progress" className="flex-1 divide-y divide-slate-900/[0.06]">
+                {staleFirst.map((r) => (
+                  <li key={r.id}>
+                    <Link
+                      href={`/dashboard/reports/${r.id}`}
+                      className="group flex items-center gap-3 px-5 py-3.5 transition-colors duration-150 hover:bg-white/60"
+                    >
+                      <IssueIcon issueType={r.issueType} status={r.status} />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[15px] font-semibold text-slate-900 group-hover:text-brand-700">{r.issueType}</p>
+                        <p className="mt-0.5 truncate text-xs text-slate-500">
+                          <span className="font-mono">{r.id}</span> · {r.labName} · {r.pcNumber}
+                        </p>
+                      </div>
+                      <p className="tabular shrink-0 text-right text-base font-bold text-gold-800">
+                        {formatAge(r.updatedAt)}
+                        <span className="block text-[11px] font-normal text-slate-500">since update</span>
+                      </p>
+                    </Link>
+                  </li>
+                ))}
+              </Paginated>
+            )}
+          </HomeSection>
+        )}
 
         <LabStatusBoard labs={labs} linkReports />
       </div>

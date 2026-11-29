@@ -6,7 +6,7 @@ import StatusBadge from "@/components/StatusBadge";
 import StatusProgress from "@/components/StatusProgress";
 import StatusUpdateForm from "@/components/StatusUpdateForm";
 import Timeline from "@/components/Timeline";
-import { ROLES } from "@/lib/constants";
+import { STAFF_ROLES } from "@/lib/constants";
 import { getReportById } from "@/lib/data";
 import { formatDateTime } from "@/lib/format";
 import { requireRole } from "@/lib/session";
@@ -38,7 +38,7 @@ function Card({ title, children }) {
 
 export default async function ReportDetailsPage({ params }) {
   // Check the role BEFORE loading the report.
-  await requireRole(ROLES.IT_SUPPORT);
+  await requireRole(STAFF_ROLES);
 
   const { id } = await params; // params is async in Next.js 16
   const report = await getReportById(id);
@@ -88,6 +88,19 @@ export default async function ReportDetailsPage({ params }) {
               <Detail label="Last updated">{formatDateTime(report.updatedAt)}</Detail>
             </dl>
           </Card>
+
+          {/* Answers to the custom fields the Admin added to the form (saved with their label at the time). */}
+          {report.customAnswers?.length > 0 && (
+            <Card title="Additional details">
+              <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
+                {report.customAnswers.map((answer) => (
+                  <Detail key={answer.fieldId} label={answer.label} wide={answer.type === "textarea"}>
+                    <span className="break-words whitespace-pre-line">{answer.value}</span>
+                  </Detail>
+                ))}
+              </dl>
+            </Card>
+          )}
 
           <Card title="Photo">
             <PhotoPlaceholder photoUrl={photoUrl} photoKey={report.photoKey} />

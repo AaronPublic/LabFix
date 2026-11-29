@@ -4,7 +4,7 @@ import PageHeader from "@/components/PageHeader";
 import PagerControls from "@/components/PagerControls";
 import ReportsTable from "@/components/ReportsTable";
 import StatGrid from "@/components/StatGrid";
-import { ROLES, STATUSES, STATUS_LIST } from "@/lib/constants";
+import { STAFF_ROLES, STATUSES, STATUS_LIST } from "@/lib/constants";
 import { getLabs, getReportStats, getReports } from "@/lib/data";
 import { requireRole } from "@/lib/session";
 
@@ -13,10 +13,10 @@ export const metadata = { title: "Dashboard · LabFix" };
 const PAGE_SIZE = 5;
 
 export default async function DashboardPage({ searchParams }) {
-  await requireRole(ROLES.IT_SUPPORT); // server-side role check
+  await requireRole(STAFF_ROLES); // server-side role check
 
   const params = await searchParams; // searchParams is async in Next.js 16
-  const labs = await getLabs();
+  const labs = await getLabs({ includeHidden: true }); // hidden labs too: their old reports are still here
 
   // Only accept filter values we know about. Ignore anything else.
   const lab = labs.some((l) => l.id === params.lab) ? params.lab : "";

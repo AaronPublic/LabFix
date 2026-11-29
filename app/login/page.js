@@ -12,6 +12,7 @@ export const metadata = { title: "Log in · LabFix" };
 const DEMO_ACCOUNTS = [
   { role: "Reporter (student/faculty)", email: "reporter@labfix.edu", password: "Reporter123!" },
   { role: "IT Support", email: "itsupport@labfix.edu", password: "Support123!" },
+  { role: "Admin", email: "admin@labfix.edu", password: "Admin123!" },
 ];
 
 export default async function LoginPage({ searchParams }) {

@@ -1,4 +1,4 @@
-// A row of count tiles (dashboard and Home). Each item: { label, value, status?, note?, href? }
+// A row of count tiles (dashboard and Home). Each item: { label, value, status?, tone?, note?, href?, linkLabel? }
 // Tiles with a status get its color: a solid icon tile and a soft tint.
 // With href, the whole tile is a link (e.g. to the dashboard filtered by that status).
 import Link from "next/link";
@@ -19,6 +19,11 @@ const TONES = {
     tint: "from-brand-100/70",
     icon: "bg-brand-700 text-white shadow-brand-900/20",
     path: <path d="M5 13l4 4L19 7" />,
+  },
+  users: {
+    tint: "from-brand-50/80",
+    icon: "bg-brand-950 text-white shadow-brand-900/20",
+    path: <path d="M16 19a4 4 0 00-8 0M12 11a3 3 0 100-6 3 3 0 000 6zM20 19a3 3 0 00-3-3M17 11a2.5 2.5 0 000-5M4 19a3 3 0 013-3M7 11a2.5 2.5 0 010-5" />,
   },
   total: {
     tint: "from-slate-100/70",
@@ -46,7 +51,7 @@ function Tile({ item, tone }) {
       </div>
       {item.href && (
         <p className="mt-2.5 text-xs font-semibold text-slate-500 transition-colors group-hover:text-brand-700">
-          View reports <span aria-hidden="true">→</span>
+          {item.linkLabel || "View reports"} <span aria-hidden="true">→</span>
         </p>
       )}
     </>
@@ -58,7 +63,7 @@ export default function StatGrid({ items }) {
   return (
     <ul className={`mb-4 grid grid-cols-2 gap-3 lg:gap-4 ${cols}`}>
       {items.map((item, i) => {
-        const tone = TONES[item.status] || TONES.total;
+        const tone = TONES[item.tone] || TONES[item.status] || TONES.total;
         const base = `relative block h-full overflow-hidden rounded-2xl bg-gradient-to-br ${tone.tint} to-transparent px-5 pt-4 pb-4`;
         return (
           // With an odd count, the last tile spans the row on phones.

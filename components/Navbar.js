@@ -17,6 +17,13 @@ const LINKS = {
     { href: "/my-reports", label: "My Reports" },
   ],
   [ROLES.IT_SUPPORT]: [HOME, { href: "/dashboard", label: "Dashboard" }],
+  [ROLES.ADMIN]: [
+    HOME,
+    { href: "/dashboard", label: "Dashboard" },
+    { href: "/admin/users", label: "Users" },
+    { href: "/admin/report-form", label: "Report form" },
+    { href: "/admin/audit", label: "Audit log" },
+  ],
 };
 
 function initials(name = "") {

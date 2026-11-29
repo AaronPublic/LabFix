@@ -13,7 +13,7 @@ export default function PhotoPlaceholder({ photoUrl, photoKey }) {
         <circle cx="9" cy="10" r="1.5" />
         <path d="M21 16l-5-5-8 8" />
       </svg>
-      <p className="text-sm font-medium text-slate-700">Photo will load from Amazon S3</p>
+      <p className="text-sm font-medium text-slate-700">{photoKey ? "Photo will load from Amazon S3" : "No photo attached"}</p>
       {photoKey && <p className="mt-1 font-mono text-xs break-all text-slate-500">{photoKey}</p>}
     </div>
   );
