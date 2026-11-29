@@ -11,10 +11,10 @@ export default async function ReportPage() {
   const labs = await getLabs();
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-2xl">
       <PageHeader
         title="Report an Issue"
-        subtitle="Found a broken computer? Tell us where it is and what is wrong. A photo helps IT Support fix it faster."
+        subtitle="Tell us where the computer is and what is wrong. A photo helps IT Support fix it faster."
       />
       <ReportForm labs={labs} />
     </div>

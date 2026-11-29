@@ -1,28 +1,16 @@
-import Link from "next/link";
 import EmptyState from "@/components/EmptyState";
 import PageHeader from "@/components/PageHeader";
+import RelativeTime from "@/components/RelativeTime";
+import ReportButton from "@/components/ReportButton";
 import StatusBadge from "@/components/StatusBadge";
 import StatusProgress from "@/components/StatusProgress";
 import { ROLES } from "@/lib/constants";
 import { getReports } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 import { requireRole } from "@/lib/session";
-import { statusStyle } from "@/lib/status-styles";
+import { cardClass } from "@/lib/ui";
 
 export const metadata = { title: "My Reports · LabFix" };
-
-// Main call-to-action in school yellow.
-function ReportButton() {
-  return (
-    <Link
-      href="/report"
-      className="inline-flex items-center justify-center gap-2 rounded-lg bg-gold-400 px-4 py-2.5 font-bold text-brand-950 shadow-sm hover:bg-gold-300"
-    >
-      <span aria-hidden="true" className="text-lg leading-none">+</span>
-      Report an Issue
-    </Link>
-  );
-}
 
 export default async function MyReportsPage() {
   const user = await requireRole(ROLES.REPORTER);
@@ -31,7 +19,11 @@ export default async function MyReportsPage() {
 
   return (
     <div>
-      <PageHeader title="My Reports" subtitle="Track the status of the issues you reported." action={<ReportButton />} />
+      <PageHeader
+        title="My Reports"
+        subtitle="Track the status of the issues you reported."
+        action={reports.length > 0 && <ReportButton />}
+      />
 
       {reports.length === 0 ? (
         <EmptyState
@@ -46,30 +38,28 @@ export default async function MyReportsPage() {
             // Show the latest IT Support remark (not the reporter's own "Report submitted").
             const itRemark = r.history.length > 1 && latest?.remarks ? latest.remarks : "";
             return (
-              <li
-                key={r.id}
-                className={`flex flex-col rounded-xl border border-l-4 border-slate-200 bg-white p-5 shadow-sm ${statusStyle(r.status).border}`}
-              >
+              <li key={r.id} className={`flex flex-col p-5 ${cardClass}`}>
                 <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="font-mono text-sm font-bold text-brand-700">{r.id}</p>
-                    <h2 className="mt-0.5 font-bold text-brand-950">{r.issueType}</h2>
+                  <div className="min-w-0">
+                    <h2 className="font-semibold text-slate-900">{r.issueType}</h2>
+                    <p className="mt-0.5 text-sm text-slate-500">
+                      <span className="font-mono text-[13px]">{r.id}</span> · {r.labName} · <span className="whitespace-nowrap">{r.pcNumber}</span>
+                    </p>
                   </div>
                   <StatusBadge status={r.status} />
                 </div>
-                <p className="mt-2 text-sm text-slate-600">
-                  {r.labName} · <span className="font-semibold text-slate-800">{r.pcNumber}</span>
-                </p>
-                <p className="mt-2 line-clamp-2 text-sm text-slate-700">{r.description}</p>
+                <p className="mt-3 line-clamp-2 text-sm text-slate-700">{r.description}</p>
                 {itRemark && (
-                  <p className="mt-3 rounded-lg border-l-2 border-gold-400 bg-gold-50 px-3 py-2 text-sm text-slate-700">
-                    <span className="font-bold text-brand-900">IT Support:</span> {itRemark}
+                  <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
+                    <span className="font-medium text-slate-900">IT Support:</span> {itRemark}
                   </p>
                 )}
-                <div className="mt-4">
+                <div className="mt-auto pt-5">
                   <StatusProgress status={r.status} />
+                  <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
+                    Reported {formatDate(r.createdAt)} · updated <RelativeTime iso={r.updatedAt} />
+                  </p>
                 </div>
-                <p className="mt-3 text-xs text-slate-500">Reported {formatDate(r.createdAt)}</p>
               </li>
             );
           })}

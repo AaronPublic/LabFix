@@ -28,55 +28,49 @@ export default async function LoginPage() {
 
   return (
     <main className="flex min-h-screen flex-col lg:flex-row">
-      {/* Left: school-blue welcome panel (top banner on phones) */}
-      <section className="relative overflow-hidden bg-brand-900 text-white lg:flex lg:w-1/2 lg:flex-col lg:justify-between">
-        <SchoolStripe className="h-1.5" />
-        {/* Decorative circles in the school colors */}
-        <span className="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-gold-400/15" aria-hidden="true" />
-        <span className="absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-crimson-600/20" aria-hidden="true" />
-
-        <div className="relative px-6 py-8 sm:px-10 lg:py-12">
+      {/* Left: school-blue panel (a short banner on phones) */}
+      <section className="flex flex-col bg-brand-900 text-white lg:w-[44%] lg:justify-between">
+        <SchoolStripe className="h-1" />
+        <div className="px-6 py-8 sm:px-10 lg:flex-1 lg:px-14 lg:pt-12">
           <Logo variant="light" />
-          <h1 className="mt-6 max-w-md text-2xl leading-tight font-extrabold sm:text-3xl lg:mt-16 lg:text-4xl">
-            Spotted a broken computer? <span className="text-gold-400">Report it in a minute.</span>
+          <h1 className="mt-8 max-w-md text-[28px] leading-tight font-semibold tracking-tight text-balance sm:text-4xl lg:mt-24">
+            Spotted a broken computer? Report it in a minute.
           </h1>
-          <p className="mt-3 max-w-md text-sm text-brand-100 sm:text-base">
-            The Computer Laboratory Issue Reporting System helps IT Support keep every lab PC working.
+          <p className="mt-4 max-w-md text-[15px] text-brand-100/90">
+            LabFix sends lab PC problems straight to IT Support, and lets you follow each fix.
           </p>
         </div>
 
-        <ol className="relative hidden space-y-5 px-10 pb-12 lg:block">
+        <ol className="hidden px-14 pb-12 lg:block">
           {STEPS.map((step, i) => (
-            <li key={step.title} className="flex items-start gap-4">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold-400 font-extrabold text-brand-950">
-                {i + 1}
-              </span>
+            <li key={step.title} className="flex gap-4 py-2.5">
+              <span className="tabular w-5 shrink-0 font-mono text-sm text-gold-400">0{i + 1}</span>
               <div>
-                <p className="font-bold">{step.title}</p>
-                <p className="text-sm text-brand-100">{step.text}</p>
+                <p className="font-medium">{step.title}</p>
+                <p className="text-sm text-brand-100/80">{step.text}</p>
               </div>
             </li>
           ))}
         </ol>
       </section>
 
-      {/* Right: login card on white */}
-      <section className="flex flex-1 items-center justify-center bg-white px-4 py-10 sm:px-6 lg:w-1/2">
-        <div className="w-full max-w-md">
-          <span className="mb-3 block h-1 w-10 rounded-full bg-crimson-600" aria-hidden="true" />
-          <h2 className="text-2xl font-extrabold text-brand-950">Welcome back</h2>
-          <p className="mt-1 mb-6 text-sm text-slate-600">Log in with your university account.</p>
+      {/* Right: login form */}
+      <section className="flex flex-1 items-center justify-center bg-white px-4 py-12 sm:px-6">
+        <div className="w-full max-w-sm">
+          <h2 className="text-2xl font-semibold tracking-tight text-slate-900">Log in</h2>
+          <p className="mt-1.5 mb-8 text-[15px] text-slate-600">Use your university account.</p>
           <LoginForm />
 
           {showDemo && (
-            <div className="mt-8 rounded-xl border border-gold-300 bg-gold-50 p-4 text-sm">
-              <p className="mb-2 font-bold text-gold-900">Demo accounts (development only)</p>
-              <ul className="space-y-2 text-gold-900">
+            <div className="mt-10 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm">
+              <p className="mb-2 text-xs font-medium tracking-wide text-slate-500 uppercase">Demo accounts · development only</p>
+              <ul className="space-y-2 text-slate-700">
                 {DEMO_ACCOUNTS.map((acc) => (
                   <li key={acc.email}>
-                    <span className="font-semibold">{acc.role}:</span>{" "}
-                    <code className="rounded bg-white px-1">{acc.email}</code> /{" "}
-                    <code className="rounded bg-white px-1">{acc.password}</code>
+                    <p className="font-medium text-slate-900">{acc.role}</p>
+                    <p className="font-mono text-xs break-all">
+                      {acc.email} / {acc.password}
+                    </p>
                   </li>
                 ))}
               </ul>

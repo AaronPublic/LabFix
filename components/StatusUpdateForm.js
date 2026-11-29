@@ -2,16 +2,11 @@
 // IT Support form to change a report's status. Sends PATCH /api/reports/[id].
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { REMARKS_MAX, STATUSES, STATUS_LIST } from "@/lib/constants";
+import { REMARKS_MAX, STATUS_LIST } from "@/lib/constants";
+import { statusStyle } from "@/lib/status-styles";
+import { labelClass, textareaClass } from "@/lib/ui";
 import Alert from "./Alert";
 import SubmitButton from "./SubmitButton";
-
-// Selected color for each status choice (school colors).
-const SELECTED = {
-  [STATUSES.PENDING]: "border-crimson-600 bg-crimson-600 text-white",
-  [STATUSES.IN_PROGRESS]: "border-gold-400 bg-gold-400 text-brand-950",
-  [STATUSES.RESOLVED]: "border-brand-700 bg-brand-700 text-white",
-};
 
 export default function StatusUpdateForm({ reportId, currentStatus }) {
   const router = useRouter();
@@ -56,34 +51,45 @@ export default function StatusUpdateForm({ reportId, currentStatus }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-5">
       <Alert type="error">{error}</Alert>
       <Alert type="success">{success}</Alert>
 
       {/* Status choices: Pending -> In Progress -> Resolved */}
       <fieldset>
-        <legend className="mb-2 text-sm font-semibold text-brand-950">New status</legend>
-        <div className="grid grid-cols-3 gap-2">
-          {STATUS_LIST.map((s) => (
-            <label
-              key={s}
-              className={`cursor-pointer rounded-lg border-2 px-2 py-2 text-center text-sm font-bold transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-600 has-[:focus-visible]:ring-offset-2 ${
-                status === s ? SELECTED[s] : "border-slate-200 text-slate-700 hover:border-brand-300 hover:bg-brand-50"
-              }`}
-            >
-              <input type="radio" name="status" value={s} checked={status === s} onChange={() => setStatus(s)} className="sr-only" />
-              {s}
-            </label>
-          ))}
+        <legend className={labelClass}>Status</legend>
+        <div className="space-y-1.5">
+          {STATUS_LIST.map((s) => {
+            const selected = status === s;
+            return (
+              <label
+                key={s}
+                className={`flex min-h-11 items-center gap-3 rounded-lg border px-3 text-sm transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-600 ${
+                  selected ? "border-brand-600 bg-brand-50/60 font-medium text-slate-900" : "border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+                }`}
+              >
+                <input type="radio" name="status" value={s} checked={selected} onChange={() => setStatus(s)} className="sr-only" />
+                <span
+                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${selected ? "border-brand-700" : "border-slate-300"}`}
+                  aria-hidden="true"
+                >
+                  {selected && <span className="h-2 w-2 rounded-full bg-brand-700" />}
+                </span>
+                <span className={`h-2 w-2 rounded-full ${statusStyle(s).dot}`} aria-hidden="true" />
+                {s}
+                {s === currentStatus && <span className="ml-auto text-xs font-normal text-slate-500">Current</span>}
+              </label>
+            );
+          })}
         </div>
       </fieldset>
 
       <div>
-        <div className="mb-1 flex items-center justify-between">
-          <label htmlFor="remarks" className="text-sm font-semibold text-brand-950">
+        <div className="mb-1.5 flex items-center justify-between">
+          <label htmlFor="remarks" className="text-sm font-medium text-slate-900">
             Remarks <span className="font-normal text-slate-500">(optional)</span>
           </label>
-          <span className="text-xs text-slate-500">
+          <span className="tabular text-xs text-slate-500">
             {remarks.length}/{REMARKS_MAX}
           </span>
         </div>
@@ -94,12 +100,13 @@ export default function StatusUpdateForm({ reportId, currentStatus }) {
           value={remarks}
           onChange={(e) => setRemarks(e.target.value)}
           placeholder="e.g. Replaced the power supply."
-          className="w-full resize-y rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none"
+          className={textareaClass()}
         />
+        <p className="mt-1.5 text-xs text-slate-500">The reporter sees this on their reports.</p>
       </div>
 
       <SubmitButton loading={loading} loadingText="Saving..." className="w-full">
-        Update Status
+        Save update
       </SubmitButton>
     </form>
   );

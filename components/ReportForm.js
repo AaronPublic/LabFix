@@ -10,36 +10,39 @@ import {
   ISSUE_TYPES,
   MAX_PHOTO_BYTES,
 } from "@/lib/constants";
+import { buttonClass, cardClass, inputClass, labelClass, textareaClass } from "@/lib/ui";
 import Alert from "./Alert";
-import SchoolStripe from "./SchoolStripe";
 import SubmitButton from "./SubmitButton";
 
-const inputClass =
-  "w-full rounded-lg border bg-white px-3 py-2.5 shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-600/20 focus:border-brand-600";
-
-function FieldError({ message }) {
+function FieldError({ id, message }) {
   if (!message) return null;
-  return <p className="mt-1 text-sm font-medium text-crimson-700">{message}</p>;
+  return (
+    <p id={id} className="mt-1.5 text-sm text-crimson-700">
+      {message}
+    </p>
+  );
 }
 
 function Required() {
-  return <span className="text-crimson-600">*</span>;
+  return (
+    <span className="text-crimson-600" aria-hidden="true">
+      *
+    </span>
+  );
 }
 
-// Numbered section heading: a yellow circle with a blue number.
+// Numbered section: a small step number, title, and hint.
 function Step({ number, title, hint, children }) {
   return (
-    <section className="space-y-4">
-      <div className="flex items-start gap-3">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold-400 text-sm font-extrabold text-brand-950">
-          {number}
-        </span>
-        <div>
-          <h2 className="font-bold text-brand-950">{title}</h2>
-          {hint && <p className="text-sm text-slate-500">{hint}</p>}
-        </div>
+    <section className="grid gap-4 px-5 py-6 sm:grid-cols-[2rem_1fr] sm:gap-x-4 sm:px-7">
+      <span className="tabular flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-sm font-semibold text-slate-700" aria-hidden="true">
+        {number}
+      </span>
+      <div className="min-w-0">
+        <h2 className="font-semibold text-slate-900">{title}</h2>
+        {hint && <p className="mt-0.5 text-sm text-slate-500">{hint}</p>}
+        <div className="mt-4">{children}</div>
       </div>
-      <div className="sm:pl-10">{children}</div>
     </section>
   );
 }
@@ -114,6 +117,9 @@ export default function ReportForm({ labs }) {
     setErrors(found);
     if (Object.keys(found).length > 0) {
       setFormError("Please fix the highlighted fields.");
+      // Move focus to the first field with a problem.
+      const first = ["labId", "pcNumber", "issueType", "description", "photo"].find((f) => found[f]);
+      document.getElementById(first === "issueType" ? "issueType-0" : first)?.focus();
       return;
     }
 
@@ -161,54 +167,58 @@ export default function ReportForm({ labs }) {
   // ----- Success screen -----
   if (submittedId) {
     return (
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white text-center shadow-sm">
-        <SchoolStripe className="h-1.5" />
-        <div className="p-8">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gold-400 text-brand-950 ring-8 ring-gold-100">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="h-8 w-8" aria-hidden="true">
-              <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
-          <h2 className="text-2xl font-extrabold text-brand-950">Report submitted!</h2>
-          <p className="mt-2 text-slate-600">Thank you. IT Support has been notified.</p>
-          <div className="mx-auto mt-5 inline-block rounded-xl border border-brand-100 bg-brand-50 px-6 py-3">
-            <p className="text-xs font-bold tracking-wide text-brand-700 uppercase">Your report ID</p>
-            <p className="font-mono text-2xl font-extrabold text-brand-900">{submittedId}</p>
-          </div>
-          <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-            <button
-              onClick={startOver}
-              className="rounded-lg border-2 border-brand-200 px-4 py-2.5 font-bold text-brand-800 hover:bg-brand-50"
-            >
-              Submit another
-            </button>
-            <Link href="/my-reports" className="rounded-lg bg-brand-700 px-4 py-2.5 font-bold text-white shadow-sm hover:bg-brand-800">
-              View my reports
-            </Link>
-          </div>
+      <div className={`px-6 py-10 text-center sm:px-10 ${cardClass}`} role="status">
+        <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-700 ring-1 ring-brand-100">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6" aria-hidden="true">
+            <path d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h2 className="text-xl font-semibold text-slate-900">Report submitted</h2>
+        <p className="mt-1.5 text-slate-600">IT Support can see it now. You can follow its status on My Reports.</p>
+        <div className="mx-auto mt-6 inline-flex flex-col rounded-lg border border-slate-200 bg-slate-50 px-6 py-3">
+          <span className="text-xs text-slate-500">Report ID</span>
+          <span className="font-mono text-xl font-semibold text-slate-900">{submittedId}</span>
+        </div>
+        <div className="mt-8 flex flex-col justify-center gap-2 sm:flex-row">
+          <button type="button" onClick={startOver} className={buttonClass("secondary")}>
+            Report another
+          </button>
+          <Link href="/my-reports" className={buttonClass("primary")}>
+            View my reports
+          </Link>
         </div>
       </div>
     );
   }
 
   // ----- The form -----
-  const border = (field) => (errors[field] ? "border-crimson-400 bg-crimson-50/40" : "border-slate-300");
+  const describedBy = (field) => (errors[field] ? `${field}-error` : undefined);
   const descLength = description.length;
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <SchoolStripe className="h-1.5" />
-      <div className="space-y-8 p-5 sm:p-8">
-        <Alert type="error">{formError}</Alert>
+    <form onSubmit={handleSubmit} noValidate className={`overflow-hidden ${cardClass}`}>
+      {formError && (
+        <div className="px-5 pt-5 sm:px-7">
+          <Alert type="error">{formError}</Alert>
+        </div>
+      )}
 
+      <div className="divide-y divide-slate-100">
         {/* Step 1: where */}
         <Step number="1" title="Where is the computer?" hint="Choose the lab and type the number on the PC's label.">
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="labId" className="mb-1 block text-sm font-semibold text-brand-950">
+              <label htmlFor="labId" className={labelClass}>
                 Lab <Required />
               </label>
-              <select id="labId" value={labId} onChange={(e) => setLabId(e.target.value)} className={`${inputClass} ${border("labId")}`}>
+              <select
+                id="labId"
+                value={labId}
+                onChange={(e) => setLabId(e.target.value)}
+                aria-invalid={Boolean(errors.labId)}
+                aria-describedby={describedBy("labId")}
+                className={inputClass(errors.labId)}
+              >
                 <option value="">Select a lab</option>
                 {labs.map((lab) => (
                   <option key={lab.id} value={lab.id}>
@@ -216,12 +226,12 @@ export default function ReportForm({ labs }) {
                   </option>
                 ))}
               </select>
-              <FieldError message={errors.labId} />
+              <FieldError id="labId-error" message={errors.labId} />
             </div>
 
             <div>
-              <label htmlFor="pcNumber" className="mb-1 block text-sm font-semibold text-brand-950">
-                PC Number <Required />
+              <label htmlFor="pcNumber" className={labelClass}>
+                PC number <Required />
               </label>
               <input
                 id="pcNumber"
@@ -231,32 +241,36 @@ export default function ReportForm({ labs }) {
                 onChange={(e) => setPcNumber(e.target.value.toUpperCase())}
                 placeholder="e.g. PC-12"
                 autoCapitalize="characters"
-                className={`${inputClass} ${border("pcNumber")}`}
+                autoComplete="off"
+                aria-invalid={Boolean(errors.pcNumber)}
+                aria-describedby={describedBy("pcNumber")}
+                className={`${inputClass(errors.pcNumber)} font-mono`}
               />
-              <FieldError message={errors.pcNumber} />
+              <FieldError id="pcNumber-error" message={errors.pcNumber} />
             </div>
           </div>
         </Step>
 
         {/* Step 2: what */}
         <Step number="2" title="What is the problem?">
-          <fieldset>
-            <legend className="mb-2 block text-sm font-semibold text-brand-950">
-              Issue Type <Required />
+          <fieldset aria-describedby={describedBy("issueType")}>
+            <legend className={labelClass}>
+              Issue type <Required />
             </legend>
             <div className="flex flex-wrap gap-2">
-              {ISSUE_TYPES.map((type) => {
+              {ISSUE_TYPES.map((type, i) => {
                 const selected = issueType === type;
                 return (
                   <label
                     key={type}
-                    className={`cursor-pointer select-none rounded-full border-2 px-4 py-2 text-sm font-semibold transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-600 has-[:focus-visible]:ring-offset-2 ${
+                    className={`flex min-h-10 items-center rounded-full border px-3.5 text-sm select-none transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-600 ${
                       selected
-                        ? "border-brand-700 bg-brand-700 text-white shadow-sm"
-                        : "border-slate-200 bg-white text-slate-700 hover:border-gold-400 hover:bg-gold-50"
+                        ? "border-brand-700 bg-brand-700 font-medium text-white"
+                        : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50"
                     }`}
                   >
                     <input
+                      id={`issueType-${i}`}
                       type="radio"
                       name="issueType"
                       value={type}
@@ -269,15 +283,15 @@ export default function ReportForm({ labs }) {
                 );
               })}
             </div>
-            <FieldError message={errors.issueType} />
+            <FieldError id="issueType-error" message={errors.issueType} />
           </fieldset>
 
           <div className="mt-5">
-            <div className="mb-1 flex items-center justify-between">
-              <label htmlFor="description" className="block text-sm font-semibold text-brand-950">
+            <div className="mb-1.5 flex items-center justify-between">
+              <label htmlFor="description" className="text-sm font-medium text-slate-900">
                 Description <Required />
               </label>
-              <span className={`text-xs font-medium ${descLength > DESCRIPTION_MAX ? "text-crimson-700" : "text-slate-500"}`}>
+              <span className={`tabular text-xs ${descLength > DESCRIPTION_MAX ? "text-crimson-700" : "text-slate-500"}`}>
                 {descLength}/{DESCRIPTION_MAX}
               </span>
             </div>
@@ -288,22 +302,24 @@ export default function ReportForm({ labs }) {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="What happened? For example: the monitor stays black even when the PC is on."
-              className={`${inputClass} ${border("description")} resize-y`}
+              aria-invalid={Boolean(errors.description)}
+              aria-describedby={describedBy("description")}
+              className={textareaClass(errors.description)}
             />
-            <FieldError message={errors.description} />
+            <FieldError id="description-error" message={errors.description} />
           </div>
         </Step>
 
         {/* Step 3: photo */}
         <Step number="3" title="Add a photo" hint="A clear photo helps IT Support fix it faster.">
           {previewUrl ? (
-            <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-              <img src={previewUrl} alt="Preview of the selected photo" className="mx-auto max-h-72 w-auto object-contain" />
-              <div className="flex items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-2 text-sm">
+            <div className="overflow-hidden rounded-lg border border-slate-200">
+              <img src={previewUrl} alt="Preview of the selected photo" className="mx-auto max-h-72 w-auto bg-slate-50 object-contain" />
+              <div className="flex items-center justify-between gap-3 border-t border-slate-200 bg-white px-3 py-2 text-sm">
                 <span className="truncate text-slate-600">
                   {photo.name} · {(photo.size / 1024 / 1024).toFixed(2)} MB
                 </span>
-                <button type="button" onClick={removePhoto} className="font-bold text-crimson-700 hover:underline">
+                <button type="button" onClick={removePhoto} className="min-h-9 rounded-md px-2 font-medium text-crimson-700 hover:bg-crimson-50">
                   Remove
                 </button>
               </div>
@@ -311,20 +327,18 @@ export default function ReportForm({ labs }) {
           ) : (
             <label
               htmlFor="photo"
-              className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-8 text-center transition hover:border-gold-400 hover:bg-gold-50 ${
-                errors.photo ? "border-crimson-300 bg-crimson-50" : "border-brand-200 bg-brand-50/50"
+              className={`flex flex-col items-center justify-center rounded-lg border border-dashed px-4 py-8 text-center transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-600 ${
+                errors.photo ? "border-crimson-300 bg-crimson-50/50" : "border-slate-300 bg-slate-50/60 hover:border-brand-400 hover:bg-brand-50/40"
               }`}
             >
-              <span className="mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-brand-700 text-white shadow-sm">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-6 w-6" aria-hidden="true">
-                  <path d="M3 8a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" />
-                  <circle cx="12" cy="13" r="3.5" />
-                </svg>
-              </span>
-              <span className="font-bold text-brand-800">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="mb-2 h-7 w-7 text-slate-400" aria-hidden="true">
+                <path d="M3 8a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" />
+                <circle cx="12" cy="13" r="3.5" />
+              </svg>
+              <span className="text-sm font-medium text-slate-900">
                 Take or choose a photo <Required />
               </span>
-              <span className="mt-1 text-xs text-slate-500">JPEG, PNG, or WEBP · max 5 MB</span>
+              <span className="mt-1 text-xs text-slate-500">JPEG, PNG, or WEBP · up to 5 MB</span>
             </label>
           )}
           <input
@@ -333,18 +347,19 @@ export default function ReportForm({ labs }) {
             type="file"
             accept={ALLOWED_PHOTO_TYPES.join(",")}
             onChange={choosePhoto}
+            aria-describedby={describedBy("photo")}
             className="sr-only"
           />
-          <FieldError message={errors.photo} />
+          <FieldError id="photo-error" message={errors.photo} />
         </Step>
       </div>
 
-      <div className="flex flex-col-reverse items-center justify-between gap-3 border-t border-slate-100 bg-slate-50 px-5 py-4 sm:flex-row sm:px-8">
+      <div className="flex flex-col-reverse items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/70 px-5 py-4 sm:flex-row sm:px-7">
         <p className="text-xs text-slate-500">
-          Fields marked <Required /> are required.
+          <span className="text-crimson-600">*</span> Required
         </p>
         <SubmitButton loading={loading} loadingText="Submitting..." variant="accent" className="w-full sm:w-auto">
-          Submit Report
+          Submit report
         </SubmitButton>
       </div>
     </form>

@@ -48,7 +48,7 @@ The login page shows these accounts only when `NODE_ENV` is not `"production"`, 
 
 | URL | Who | What it does |
 |---|---|---|
-| `/` | everyone | Sends you to `/login`, or to your home page if you are logged in |
+| `/` | logged in | Home (where login lands). Reporter: open reports + lab status board. IT Support: counts, oldest pending reports, lab status board, recent activity. Logged-out visitors go to `/login` |
 | `/login` | everyone | Email + password login |
 | `/report` | Reporter | Form to report an issue (lab, PC number, issue type, description, photo) |
 | `/my-reports` | Reporter | Your own reports and their status |
@@ -61,13 +61,13 @@ The login page shows these accounts only when `NODE_ENV` is not `"production"`, 
 LabFix/
 ├── app/                          Pages and API routes (Next.js App Router)
 │   ├── layout.js                 Root HTML layout
-│   ├── globals.css               Tailwind import + school color tokens (brand / gold / crimson)
-│   ├── page.js                   "/" redirect logic
+│   ├── globals.css               Theme: school color tokens (brand / gold / crimson), fonts, focus, reduced motion
 │   ├── not-found.js              404 page
 │   ├── login/page.js             Login page (shows demo accounts in development)
 │   ├── (app)/                    Logged-in pages (the "(app)" group does not appear in URLs)
 │   │   ├── layout.js             Checks the session and shows the Navbar
 │   │   ├── error.js              Friendly error screen
+│   │   ├── page.js               Home "/" (different view for Reporter and IT Support)
 │   │   ├── report/page.js        Report an Issue (Reporter)
 │   │   ├── my-reports/page.js    My Reports (Reporter)
 │   │   └── dashboard/
@@ -83,12 +83,17 @@ LabFix/
 ├── components/                   Reusable UI pieces
 │   ├── Navbar.js                 Logo, role-based links, user name, Log out
 │   ├── StatusBadge.js            Pending (red), In Progress (yellow), Resolved (blue)
+│   ├── LabStatusBoard.js         Home: open PCs per lab, as status-colored chips
+│   ├── ActivityList.js           Home (IT Support): latest status changes
+│   ├── HomeSection.js            Home: titled card used for each block
+│   ├── ReportButton.js           Yellow "Report an Issue" button
+│   ├── RelativeTime.js           "3 days ago" with the exact time on hover
 │   ├── StatusProgress.js         3-step Pending → In Progress → Resolved bar
 │   ├── SchoolStripe.js           Blue / yellow / red brand band
 │   ├── ReportForm.js             Report form with chips, counter, photo preview
 │   ├── LoginForm.js              Login form
 │   ├── StatusUpdateForm.js       IT Support status form
-│   ├── SummaryCards.js, Filters.js, ReportsTable.js   Dashboard parts
+│   ├── StatGrid.js, Filters.js, ReportsTable.js   Counts row, status tabs + lab filter, reports list
 │   ├── Timeline.js, PhotoPlaceholder.js               Report details parts
 │   └── Alert.js, EmptyState.js, PageHeader.js, SubmitButton.js, Spinner.js, Logo.js
 ├── lib/                          Server logic (no UI)
@@ -101,7 +106,8 @@ LabFix/
 │   ├── request.js                Same-origin check for POST/PATCH (CSRF protection)
 │   ├── constants.js              Roles, statuses, issue types, limits
 │   ├── status-styles.js          Color of each status (badge, dot, card edge)
-│   └── format.js                 Date formatting
+│   ├── ui.js                     Shared button / input / card classes (one look everywhere)
+│   └── format.js                 Date formatting ("Nov 19, 2026", "3 days ago")
 ├── next.config.mjs               Security headers, poweredByHeader: false
 ├── .env.example                  Example environment variables (copy to .env.local)
 ├── DEPLOYMENT.md                 Step-by-step AWS Free Tier deployment guide

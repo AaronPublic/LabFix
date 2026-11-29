@@ -2,11 +2,9 @@
 // Email + password form. Sends the data to POST /api/auth/login.
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { inputClass, labelClass } from "@/lib/ui";
 import Alert from "./Alert";
 import SubmitButton from "./SubmitButton";
-
-const inputClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 shadow-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -43,11 +41,11 @@ export default function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+    <form onSubmit={handleSubmit} className="space-y-5" noValidate>
       <Alert type="error">{error}</Alert>
 
       <div>
-        <label htmlFor="email" className="mb-1 block text-sm font-semibold text-brand-950">
+        <label htmlFor="email" className={labelClass}>
           Email
         </label>
         <input
@@ -58,12 +56,12 @@ export default function LoginForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@university.edu"
-          className={inputClass}
+          className={inputClass()}
         />
       </div>
 
       <div>
-        <label htmlFor="password" className="mb-1 block text-sm font-semibold text-brand-950">
+        <label htmlFor="password" className={labelClass}>
           Password
         </label>
         <div className="relative">
@@ -74,13 +72,14 @@ export default function LoginForm() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className={`${inputClass} pr-16`}
+            className={`${inputClass()} pr-16`}
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute inset-y-0 right-0 px-3 text-xs font-bold text-brand-700 hover:text-brand-900"
+            className="absolute inset-y-1 right-1 rounded-md px-3 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
             aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-pressed={showPassword}
           >
             {showPassword ? "Hide" : "Show"}
           </button>
