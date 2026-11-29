@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { REMARKS_MAX, STATUS_LIST } from "@/lib/constants";
 import { statusStyle } from "@/lib/status-styles";
-import { labelClass, textareaClass } from "@/lib/ui";
+import { textareaClass } from "@/lib/ui";
 import Alert from "./Alert";
 import SubmitButton from "./SubmitButton";
 
@@ -51,33 +51,27 @@ export default function StatusUpdateForm({ reportId, currentStatus }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={handleSubmit} className="space-y-4">
       <Alert type="error">{error}</Alert>
       <Alert type="success">{success}</Alert>
 
       {/* Status choices: Pending -> In Progress -> Resolved */}
       <fieldset>
-        <legend className={labelClass}>Status</legend>
-        <div className="space-y-1.5">
+        <legend className="sr-only">Status</legend>
+        <div className="grid grid-cols-3 gap-1.5">
           {STATUS_LIST.map((s) => {
             const selected = status === s;
             return (
               <label
                 key={s}
-                className={`flex min-h-11 items-center gap-3 rounded-lg border px-3 text-sm transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-600 ${
+                className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-lg border px-1 text-center text-[13px] leading-tight transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-600 ${
                   selected ? "border-brand-600 bg-brand-50/60 font-medium text-slate-900" : "border-slate-200 bg-white/50 text-slate-700 hover:border-slate-300 hover:bg-white/80"
                 }`}
               >
                 <input type="radio" name="status" value={s} checked={selected} onChange={() => setStatus(s)} className="sr-only" />
-                <span
-                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${selected ? "border-brand-700" : "border-slate-300"}`}
-                  aria-hidden="true"
-                >
-                  {selected && <span className="h-2 w-2 rounded-full bg-brand-700" />}
-                </span>
                 <span className={`h-2 w-2 rounded-full ${statusStyle(s).dot}`} aria-hidden="true" />
                 {s}
-                {s === currentStatus && <span className="ml-auto text-xs font-normal text-slate-500">Current</span>}
+                {s === currentStatus && <span className="text-[10px] font-normal text-slate-500">current</span>}
               </label>
             );
           })}
@@ -95,14 +89,14 @@ export default function StatusUpdateForm({ reportId, currentStatus }) {
         </div>
         <textarea
           id="remarks"
-          rows={3}
+          rows={2}
           maxLength={REMARKS_MAX}
           value={remarks}
           onChange={(e) => setRemarks(e.target.value)}
           placeholder="e.g. Replaced the power supply."
           className={textareaClass()}
         />
-        <p className="mt-1.5 text-xs text-slate-500">The reporter sees this on their reports.</p>
+        <p className="mt-1 text-xs text-slate-500">The reporter sees this on their reports.</p>
       </div>
 
       <SubmitButton loading={loading} loadingText="Saving..." className="w-full">

@@ -20,7 +20,7 @@ export async function generateMetadata({ params }) {
 
 function Detail({ label, children, wide = false }) {
   return (
-    <div className={wide ? "sm:col-span-2" : ""}>
+    <div className={wide ? "col-span-2 sm:col-span-3" : ""}>
       <dt className={eyebrowClass}>{label}</dt>
       <dd className="mt-1 text-[15px] text-slate-900">{children}</dd>
     </div>
@@ -30,8 +30,8 @@ function Detail({ label, children, wide = false }) {
 function Card({ title, children }) {
   return (
     <section className={cardClass}>
-      <h2 className="border-b border-slate-900/[0.06] px-5 py-3.5 font-semibold text-slate-900">{title}</h2>
-      <div className="p-5">{children}</div>
+      <h2 className="border-b border-slate-900/[0.06] px-5 py-2.5 font-semibold text-slate-900">{title}</h2>
+      <div className="px-5 py-4">{children}</div>
     </section>
   );
 }
@@ -48,24 +48,20 @@ export default async function ReportDetailsPage({ params }) {
 
   return (
     <div>
-      <nav aria-label="Breadcrumb" className="mb-6 text-sm text-slate-500">
-        <Link href="/dashboard" className="font-medium text-slate-600 hover:text-slate-900 hover:underline">
-          Dashboard
-        </Link>
-        <span className="mx-2" aria-hidden="true">/</span>
-        <span className="font-mono text-[13px] text-slate-900" aria-current="page">
-          {report.id}
-        </span>
-      </nav>
-
-      <header className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <header className="mb-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <div className="mb-2 flex flex-wrap items-center gap-2">
-            <span className="font-mono text-sm text-slate-500">{report.id}</span>
+          <nav aria-label="Breadcrumb" className="mb-1.5 flex flex-wrap items-center gap-2 text-sm text-slate-500">
+            <Link href="/dashboard" className="font-medium text-slate-600 hover:text-slate-900 hover:underline">
+              Dashboard
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="font-mono text-[13px] text-slate-900" aria-current="page">
+              {report.id}
+            </span>
             <StatusBadge status={report.status} />
-          </div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] sm:leading-9">{report.issueType}</h1>
-          <p className="mt-1.5 text-[15px] text-slate-600">
+          </nav>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[26px] sm:leading-8">{report.issueType}</h1>
+          <p className="mt-1 text-[15px] text-slate-600">
             {report.labName} · <span className="font-mono text-sm">{report.pcNumber}</span> · reported{" "}
             <RelativeTime iso={report.createdAt} />
           </p>
@@ -75,11 +71,11 @@ export default async function ReportDetailsPage({ params }) {
         </div>
       </header>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
         {/* Left: details + photo */}
-        <div className="space-y-6 lg:col-span-2">
+        <div className="space-y-4 lg:col-span-2">
           <Card title="Details">
-            <dl className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
               <Detail label="Description" wide>
                 <span className="whitespace-pre-line">{report.description}</span>
               </Detail>
@@ -99,7 +95,7 @@ export default async function ReportDetailsPage({ params }) {
         </div>
 
         {/* Right: status form + timeline */}
-        <div className="space-y-6">
+        <div className="space-y-4">
           <Card title="Update status">
             <StatusUpdateForm reportId={report.id} currentStatus={report.status} />
           </Card>

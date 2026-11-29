@@ -78,6 +78,19 @@ export default function LiveTicket() {
       <div className="mx-auto h-5 w-14 bg-gradient-to-b from-white/15 to-white/5" />
       <div className="mx-auto h-1.5 w-32 rounded-full bg-white/15" />
 
+      {/* Floating chips: other things happening in the labs */}
+      <div className="lt-float glass-dark absolute top-1/3 -left-6 hidden items-center gap-2 rounded-xl px-3 py-2 sm:flex lg:-left-12" style={{ animationDelay: "-2s" }}>
+        <span className="h-2 w-2 rounded-full bg-gold-300" />
+        <span className="font-mono text-[11px] text-white/80">PC-12</span>
+        <span className="text-[11px] text-white/50">In Progress</span>
+      </div>
+      <div className="lt-float glass-dark absolute -bottom-2 -left-2 hidden items-center gap-2 rounded-xl px-3 py-2 sm:flex lg:-left-8" style={{ animationDelay: "-4s" }}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 text-brand-200">
+          <path d="M5 13l4 4L19 7" />
+        </svg>
+        <span className="text-[11px] text-white/80">Lab 1 · all PCs working</span>
+      </div>
+
       {/* Floating "notification" */}
       <div className="lt-float glass-dark absolute -top-5 -right-4 flex items-center gap-2 rounded-xl px-3 py-2 sm:-right-10">
         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gold-300/20 text-gold-200">

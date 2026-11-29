@@ -4,8 +4,8 @@ import { cardClass } from "@/lib/ui";
 
 export default function HomeSection({ id, title, subtitle, link, children }) {
   return (
-    <section aria-labelledby={id} className={cardClass}>
-      <div className="flex items-start justify-between gap-3 px-4 pt-4 pb-3 sm:px-5">
+    <section aria-labelledby={id} className={`flex flex-col ${cardClass}`}>
+      <div className="flex items-start justify-between gap-3 px-4 py-3 sm:px-5">
         <div>
           <h2 id={id} className="font-semibold text-slate-900">
             {title}
@@ -18,7 +18,7 @@ export default function HomeSection({ id, title, subtitle, link, children }) {
           </Link>
         )}
       </div>
-      <div className="border-t border-slate-900/[0.06]">{children}</div>
+      <div className="flex flex-1 flex-col border-t border-slate-900/[0.06]">{children}</div>
     </section>
   );
 }

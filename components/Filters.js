@@ -18,7 +18,7 @@ export default function Filters({ labs, lab, status, counts }) {
   const tabs = [{ value: "", label: "All", count: counts.total }, ...STATUS_LIST.map((s) => ({ value: s, label: s, count: counts[s] }))];
 
   return (
-    <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div className="mb-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
       <nav aria-label="Filter by status" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
         <ul className="glass inline-flex gap-1 rounded-xl p-1">
           {tabs.map((tab) => {

@@ -52,7 +52,7 @@ The login page shows these accounts only when `NODE_ENV` is not `"production"`, 
 | `/login` | everyone | Email + password login |
 | `/report` | Reporter | Form to report an issue (lab, PC number, issue type, description, photo) |
 | `/my-reports` | Reporter | Your own reports and their status |
-| `/dashboard` | IT Support | Summary cards, filters (`?lab=lab-1&status=Pending`), and a reports table |
+| `/dashboard` | IT Support | Counts, status tabs, lab filter, and a reports table, 5 per page (`?lab=lab-1&status=Pending&page=2`) |
 | `/dashboard/reports/LF-0001` | IT Support | Report details, photo, status update form, and activity timeline |
 
 ## Folder and file guide
@@ -85,6 +85,9 @@ LabFix/
 │   ├── StatusBadge.js            Pending (red), In Progress (yellow), Resolved (blue)
 │   ├── LabStatusBoard.js         Home: open PCs per lab, as status-colored chips
 │   ├── LiveTicket.js             Login art: a ticket that moves Pending → In Progress → Resolved
+│   ├── Paginated.js              Shows a list a few items at a time (Previous / Next)
+│   ├── PagerControls.js          "1–5 of 12" + arrows (buttons or ?page= links)
+│   ├── Footer.js                 Glass footer
 │   ├── ActivityList.js           Home (IT Support): latest status changes
 │   ├── HomeSection.js            Home: titled card used for each block
 │   ├── ReportButton.js           Yellow "Report an Issue" button
