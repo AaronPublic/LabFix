@@ -12,6 +12,7 @@ import {
 } from "@/lib/constants";
 import { buttonClass, cardClass, inputClass, labelClass, textareaClass } from "@/lib/ui";
 import Alert from "./Alert";
+import IssueIcon from "./IssueIcon";
 import SubmitButton from "./SubmitButton";
 
 function FieldError({ id, message }) {
@@ -31,21 +32,29 @@ function Required() {
   );
 }
 
-// Numbered section: a small step number, title, and hint.
+// Numbered section: a step number, title, and hint.
 function Step({ number, title, hint, children }) {
   return (
-    <section className="grid gap-3 px-5 py-4 sm:grid-cols-[2rem_1fr] sm:gap-x-4 sm:px-6">
-      <span className="tabular flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-sm font-semibold text-slate-700" aria-hidden="true">
-        {number}
-      </span>
-      <div className="min-w-0">
-        <h2 className="font-semibold text-slate-900">{title}</h2>
-        {hint && <p className="mt-0.5 text-sm text-slate-500">{hint}</p>}
-        <div className="mt-3">{children}</div>
+    <section className="px-5 py-6 sm:px-7">
+      <div className="flex items-start gap-3.5">
+        <span className="tabular flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-700 text-sm font-bold text-white shadow-sm shadow-brand-900/20" aria-hidden="true">
+          {number}
+        </span>
+        <div className="min-w-0">
+          <h2 className="text-base font-bold tracking-tight text-slate-900">{title}</h2>
+          {hint && <p className="mt-0.5 text-sm text-slate-500">{hint}</p>}
+        </div>
       </div>
+      <div className="mt-5">{children}</div>
     </section>
   );
 }
+
+const NEXT_STEPS = [
+  "IT Support sees your report right away.",
+  "They update the status as they work on it.",
+  "Follow every update on My Reports.",
+];
 
 export default function ReportForm({ labs }) {
   const [labId, setLabId] = useState("");
@@ -196,176 +205,200 @@ export default function ReportForm({ labs }) {
   const descLength = description.length;
 
   return (
-    <form onSubmit={handleSubmit} noValidate className={`overflow-hidden ${cardClass}`}>
-      {formError && (
-        <div className="px-5 pt-5 sm:px-7">
-          <Alert type="error">{formError}</Alert>
-        </div>
-      )}
+    <form onSubmit={handleSubmit} noValidate className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.65fr_1fr]">
+      {/* Left card: where + what */}
+      <div className={`divide-y divide-slate-900/[0.06] ${cardClass}`}>
+        {formError && (
+          <div className="px-5 pt-5 sm:px-7">
+            <Alert type="error">{formError}</Alert>
+          </div>
+        )}
 
-      <div className="grid lg:grid-cols-[3fr_2fr] lg:divide-x lg:divide-slate-900/[0.06]">
-        <div className="divide-y divide-slate-900/[0.06]">
-          {/* Step 1: where */}
-          <Step number="1" title="Where is the computer?" hint="Choose the lab and type the number on the PC's label.">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="labId" className={labelClass}>
-                  Lab <Required />
-                </label>
-                <select
-                  id="labId"
-                  value={labId}
-                  onChange={(e) => setLabId(e.target.value)}
-                  aria-invalid={Boolean(errors.labId)}
-                  aria-describedby={describedBy("labId")}
-                  className={inputClass(errors.labId)}
-                >
-                  <option value="">Select a lab</option>
-                  {labs.map((lab) => (
-                    <option key={lab.id} value={lab.id}>
-                      {lab.name} ({lab.building})
-                    </option>
-                  ))}
-                </select>
-                <FieldError id="labId-error" message={errors.labId} />
-              </div>
-
-              <div>
-                <label htmlFor="pcNumber" className={labelClass}>
-                  PC number <Required />
-                </label>
-                <input
-                  id="pcNumber"
-                  type="text"
-                  maxLength={10}
-                  value={pcNumber}
-                  onChange={(e) => setPcNumber(e.target.value.toUpperCase())}
-                  placeholder="e.g. PC-12"
-                  autoCapitalize="characters"
-                  autoComplete="off"
-                  aria-invalid={Boolean(errors.pcNumber)}
-                  aria-describedby={describedBy("pcNumber")}
-                  className={`${inputClass(errors.pcNumber)} font-mono`}
-                />
-                <FieldError id="pcNumber-error" message={errors.pcNumber} />
-              </div>
-            </div>
-          </Step>
-
-          {/* Step 2: what */}
-          <Step number="2" title="What is the problem?">
-            <fieldset aria-describedby={describedBy("issueType")}>
-              <legend className={labelClass}>
-                Issue type <Required />
-              </legend>
-              <div className="flex flex-wrap gap-2">
-                {ISSUE_TYPES.map((type, i) => {
-                  const selected = issueType === type;
-                  return (
-                    <label
-                      key={type}
-                      className={`flex min-h-10 items-center rounded-full border px-3.5 text-sm select-none transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-600 ${
-                        selected
-                          ? "border-brand-700 bg-brand-700 font-medium text-white"
-                          : "border-slate-300 bg-white/70 text-slate-700 hover:border-slate-400 hover:bg-white/60"
-                      }`}
-                    >
-                      <input
-                        id={`issueType-${i}`}
-                        type="radio"
-                        name="issueType"
-                        value={type}
-                        checked={selected}
-                        onChange={() => setIssueType(type)}
-                        className="sr-only"
-                      />
-                      {type}
-                    </label>
-                  );
-                })}
-              </div>
-              <FieldError id="issueType-error" message={errors.issueType} />
-            </fieldset>
-
-            <div className="mt-5">
-              <div className="mb-1.5 flex items-center justify-between">
-                <label htmlFor="description" className="text-sm font-medium text-slate-900">
-                  Description <Required />
-                </label>
-                <span className={`tabular text-xs ${descLength > DESCRIPTION_MAX ? "text-crimson-700" : "text-slate-500"}`}>
-                  {descLength}/{DESCRIPTION_MAX}
-                </span>
-              </div>
-              <textarea
-                id="description"
-                rows={3}
-                maxLength={DESCRIPTION_MAX}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="What happened? For example: the monitor stays black even when the PC is on."
-                aria-invalid={Boolean(errors.description)}
-                aria-describedby={describedBy("description")}
-                className={textareaClass(errors.description)}
-              />
-              <FieldError id="description-error" message={errors.description} />
-            </div>
-          </Step>
-        </div>
-
-        <div className="border-t border-slate-900/[0.06] lg:border-t-0">
-          {/* Step 3: photo */}
-          <Step number="3" title="Add a photo" hint="A clear photo helps IT Support fix it faster.">
-            {previewUrl ? (
-              <div className="glass-inset overflow-hidden rounded-lg">
-                <img src={previewUrl} alt="Preview of the selected photo" className="mx-auto max-h-48 w-auto object-contain" />
-                <div className="flex items-center justify-between gap-3 border-t border-slate-900/[0.06] bg-white/60 px-3 py-2 text-sm">
-                  <span className="truncate text-slate-600">
-                    {photo.name} · {(photo.size / 1024 / 1024).toFixed(2)} MB
-                  </span>
-                  <button type="button" onClick={removePhoto} className="min-h-9 rounded-md px-2 font-medium text-crimson-700 hover:bg-crimson-50">
-                    Remove
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <label
-                htmlFor="photo"
-                className={`flex flex-col items-center justify-center rounded-lg border border-dashed px-4 py-10 text-center lg:min-h-52 transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-600 ${
-                  errors.photo ? "border-crimson-300 bg-crimson-50/50" : "border-slate-300 bg-white/40 hover:border-brand-400 hover:bg-white/70"
-                }`}
+        {/* Step 1: where */}
+        <Step number="1" title="Where is the computer?" hint="Choose the lab and type the number on the PC's label.">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="labId" className={labelClass}>
+                Lab <Required />
+              </label>
+              <select
+                id="labId"
+                value={labId}
+                onChange={(e) => setLabId(e.target.value)}
+                aria-invalid={Boolean(errors.labId)}
+                aria-describedby={describedBy("labId")}
+                className={`${inputClass(errors.labId)} sm:min-h-11`}
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="mb-2 h-7 w-7 text-slate-400" aria-hidden="true">
+                <option value="">Select a lab</option>
+                {labs.map((lab) => (
+                  <option key={lab.id} value={lab.id}>
+                    {lab.name} ({lab.building})
+                  </option>
+                ))}
+              </select>
+              <FieldError id="labId-error" message={errors.labId} />
+            </div>
+
+            <div>
+              <label htmlFor="pcNumber" className={labelClass}>
+                PC number <Required />
+              </label>
+              <input
+                id="pcNumber"
+                type="text"
+                maxLength={10}
+                value={pcNumber}
+                onChange={(e) => setPcNumber(e.target.value.toUpperCase())}
+                placeholder="e.g. PC-12"
+                autoCapitalize="characters"
+                autoComplete="off"
+                aria-invalid={Boolean(errors.pcNumber)}
+                aria-describedby={describedBy("pcNumber")}
+                className={`${inputClass(errors.pcNumber)} font-mono sm:min-h-11`}
+              />
+              <FieldError id="pcNumber-error" message={errors.pcNumber} />
+            </div>
+          </div>
+        </Step>
+
+        {/* Step 2: what */}
+        <Step number="2" title="What is the problem?" hint="Pick the closest match, then describe what you saw.">
+          <fieldset aria-describedby={describedBy("issueType")}>
+            <legend className={labelClass}>
+              Issue type <Required />
+            </legend>
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              {ISSUE_TYPES.map((type, i) => {
+                const selected = issueType === type;
+                return (
+                  <label
+                    key={type}
+                    className={`relative flex min-h-[92px] flex-col items-start justify-between gap-2.5 rounded-xl border p-3 text-sm leading-snug select-none transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-600 ${
+                      selected
+                        ? "border-brand-600 bg-brand-50/80 font-semibold text-brand-900 shadow-sm ring-2 ring-brand-600/15"
+                        : errors.issueType
+                          ? "border-crimson-300 bg-white/60 font-medium text-slate-700 hover:bg-white/90"
+                          : "border-slate-200 bg-white/60 font-medium text-slate-700 hover:border-slate-300 hover:bg-white/90"
+                    }`}
+                  >
+                    <input
+                      id={`issueType-${i}`}
+                      type="radio"
+                      name="issueType"
+                      value={type}
+                      checked={selected}
+                      onChange={() => setIssueType(type)}
+                      className="sr-only"
+                    />
+                    <IssueIcon issueType={type} tint={selected ? "bg-brand-700 text-white ring-brand-700" : undefined} />
+                    {type}
+                    {selected && (
+                      <span className="absolute top-2.5 right-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand-700 text-white" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="h-3 w-3">
+                          <path d="M5 13l4 4L19 7" />
+                        </svg>
+                      </span>
+                    )}
+                  </label>
+                );
+              })}
+            </div>
+            <FieldError id="issueType-error" message={errors.issueType} />
+          </fieldset>
+
+          <div className="mt-6">
+            <div className="mb-1.5 flex items-center justify-between">
+              <label htmlFor="description" className="text-sm font-medium text-slate-900">
+                Description <Required />
+              </label>
+              <span className={`tabular text-xs ${descLength > DESCRIPTION_MAX ? "text-crimson-700" : "text-slate-500"}`}>
+                {descLength}/{DESCRIPTION_MAX}
+              </span>
+            </div>
+            <textarea
+              id="description"
+              rows={4}
+              maxLength={DESCRIPTION_MAX}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="What happened? For example: the monitor stays black even when the PC is on."
+              aria-invalid={Boolean(errors.description)}
+              aria-describedby={describedBy("description")}
+              className={textareaClass(errors.description)}
+            />
+            <FieldError id="description-error" message={errors.description} />
+          </div>
+        </Step>
+      </div>
+
+      {/* Right card: photo + submit */}
+      <div className={`flex flex-col lg:sticky lg:top-24 ${cardClass}`}>
+        {/* Step 3: photo */}
+        <Step number="3" title="Add a photo" hint="A clear photo helps IT Support fix it faster.">
+          {previewUrl ? (
+            <div className="glass-inset overflow-hidden rounded-xl">
+              <img src={previewUrl} alt="Preview of the selected photo" className="mx-auto max-h-64 w-auto object-contain" />
+              <div className="flex items-center justify-between gap-3 border-t border-slate-900/[0.06] bg-white/60 px-3 py-2 text-sm">
+                <span className="truncate text-slate-600">
+                  {photo.name} · {(photo.size / 1024 / 1024).toFixed(2)} MB
+                </span>
+                <button type="button" onClick={removePhoto} className="min-h-9 rounded-md px-2 font-medium text-crimson-700 hover:bg-crimson-50">
+                  Remove
+                </button>
+              </div>
+            </div>
+          ) : (
+            <label
+              htmlFor="photo"
+              className={`flex min-h-56 flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-8 text-center transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-600 ${
+                errors.photo ? "border-crimson-300 bg-crimson-50/50" : "border-slate-300 bg-white/40 hover:border-brand-400 hover:bg-white/70"
+              }`}
+            >
+              <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-700 ring-1 ring-brand-100">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6" aria-hidden="true">
                   <path d="M3 8a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" />
                   <circle cx="12" cy="13" r="3.5" />
                 </svg>
-                <span className="text-sm font-medium text-slate-900">
-                  Take or choose a photo <Required />
+              </span>
+              <span className="text-[15px] font-semibold text-slate-900">
+                Take or choose a photo <Required />
+              </span>
+              <span className="mt-1 text-xs text-slate-500">JPEG, PNG, or WEBP · up to 5 MB</span>
+            </label>
+          )}
+          <input
+            ref={fileInput}
+            id="photo"
+            type="file"
+            accept={ALLOWED_PHOTO_TYPES.join(",")}
+            onChange={choosePhoto}
+            aria-describedby={describedBy("photo")}
+            className="sr-only"
+          />
+          <FieldError id="photo-error" message={errors.photo} />
+        </Step>
+
+        <div className="border-t border-slate-900/[0.06] px-5 pt-5 pb-6 sm:px-7">
+          <SubmitButton loading={loading} loadingText="Submitting..." variant="accent" className="min-h-12 w-full text-[15px] sm:min-h-12">
+            Submit report
+          </SubmitButton>
+          <p className="mt-2 text-center text-xs text-slate-500">
+            <span className="text-crimson-600">*</span> Required
+          </p>
+
+          <p className="mt-5 text-xs font-semibold tracking-wide text-slate-500 uppercase">What happens next</p>
+          <ol className="mt-2.5 space-y-2">
+            {NEXT_STEPS.map((text, i) => (
+              <li key={text} className="flex gap-2.5 text-sm text-slate-600">
+                <span className="tabular flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/80 text-[11px] font-semibold text-slate-700 ring-1 ring-slate-900/10">
+                  {i + 1}
                 </span>
-                <span className="mt-1 text-xs text-slate-500">JPEG, PNG, or WEBP · up to 5 MB</span>
-              </label>
-            )}
-            <input
-              ref={fileInput}
-              id="photo"
-              type="file"
-              accept={ALLOWED_PHOTO_TYPES.join(",")}
-              onChange={choosePhoto}
-              aria-describedby={describedBy("photo")}
-              className="sr-only"
-            />
-            <FieldError id="photo-error" message={errors.photo} />
-          </Step>
-          <div className="flex flex-col gap-2 border-t border-slate-900/[0.06] bg-white/35 px-5 py-4 sm:px-6 lg:border-t-0 lg:bg-transparent lg:pt-0">
-            <SubmitButton loading={loading} loadingText="Submitting..." variant="accent" className="w-full">
-              Submit report
-            </SubmitButton>
-            <p className="text-center text-xs text-slate-500">
-              <span className="text-crimson-600">*</span> Required
-            </p>
-          </div>
+                {text}
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
-
     </form>
   );
 }

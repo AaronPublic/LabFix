@@ -98,7 +98,7 @@ LabFix/
 │   ├── ReportForm.js             Report form with chips, counter, photo preview
 │   ├── LoginForm.js              Login form
 │   ├── StatusUpdateForm.js       IT Support status form
-│   ├── StatGrid.js, Filters.js, ReportsTable.js   Counts row, status tabs + lab filter, reports list
+│   ├── StatGrid.js, Filters.js, ReportsTable.js   Bold count tiles, status tabs + lab filter, reports list
 │   ├── Timeline.js, PhotoPlaceholder.js               Report details parts
 │   └── Alert.js, EmptyState.js, PageHeader.js, SubmitButton.js, Spinner.js, Logo.js
 ├── lib/                          Server logic (no UI)

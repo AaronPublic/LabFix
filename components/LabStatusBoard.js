@@ -38,12 +38,12 @@ function PcChip({ pc, linkReports }) {
 // Big number tile: how many PCs in this lab still need fixing.
 function OpenCount({ count }) {
   return count ? (
-    <span className="tabular flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-xl bg-crimson-50 text-crimson-700 ring-1 ring-crimson-200 ring-inset">
-      <span className="text-base leading-none font-semibold">{count}</span>
+    <span className="tabular flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl bg-crimson-50 text-crimson-700 ring-1 ring-crimson-200 ring-inset">
+      <span className="text-lg leading-none font-bold">{count}</span>
       <span className="mt-0.5 text-[9px] leading-none font-medium tracking-wide uppercase">open</span>
     </span>
   ) : (
-    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-brand-200 ring-inset">
+    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-brand-200 ring-inset">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
         <path d="M5 13l4 4L19 7" />
       </svg>
@@ -69,11 +69,11 @@ export default function LabStatusBoard({ labs, linkReports = false, pageSize = 4
             <OpenCount count={lab.open.length} />
             <div className="min-w-0 flex-1">
               {linkReports ? (
-                <Link href={`/dashboard?lab=${lab.id}`} className="text-sm font-medium text-slate-900 hover:text-brand-700 hover:underline">
+                <Link href={`/dashboard?lab=${lab.id}`} className="text-[15px] font-semibold text-slate-900 hover:text-brand-700 hover:underline">
                   {lab.name}
                 </Link>
               ) : (
-                <p className="text-sm font-medium text-slate-900">{lab.name}</p>
+                <p className="text-[15px] font-semibold text-slate-900">{lab.name}</p>
               )}
               <p className="truncate text-xs text-slate-500">{lab.building}</p>
             </div>

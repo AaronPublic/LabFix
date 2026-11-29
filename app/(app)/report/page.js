@@ -11,7 +11,7 @@ export default async function ReportPage() {
   const labs = await getLabs();
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-6xl">
       <PageHeader
         title="Report an Issue"
         subtitle="Tell us where the computer is and what is wrong."

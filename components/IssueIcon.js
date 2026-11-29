@@ -35,8 +35,9 @@ const SIZES = {
   lg: { box: "h-11 w-11 rounded-xl", icon: "h-[22px] w-[22px]" },
 };
 
-export default function IssueIcon({ issueType, status, size = "md" }) {
-  const tint = status ? statusStyle(status).badge : "bg-white/70 text-slate-600 ring-slate-900/10";
+// `tint` overrides the colors (e.g. the selected tile in the report form).
+export default function IssueIcon({ issueType, status, tint: customTint, size = "md" }) {
+  const tint = customTint || (status ? statusStyle(status).badge : "bg-white/70 text-slate-600 ring-slate-900/10");
   const s = SIZES[size] || SIZES.md;
   return (
     <span className={`flex shrink-0 items-center justify-center ring-1 ring-inset ${s.box} ${tint}`} aria-hidden="true">

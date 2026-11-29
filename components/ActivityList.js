@@ -18,7 +18,7 @@ export default function ActivityList({ items, pageSize = 4 }) {
   return (
     <Paginated pageSize={pageSize} label="updates" className="flex-1 divide-y divide-slate-900/[0.06]">
       {items.map((item) => (
-        <li key={`${item.reportId}-${item.at}`} className="flex gap-3 px-5 py-3.5">
+        <li key={`${item.reportId}-${item.at}`} className="flex gap-3 px-5 py-3">
           <span className="relative h-10 w-10 shrink-0" aria-hidden="true">
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/80 text-xs font-semibold text-slate-700 ring-1 ring-slate-900/10">
               {initials(item.by)}
@@ -27,13 +27,13 @@ export default function ActivityList({ items, pageSize = 4 }) {
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-sm leading-snug text-slate-600">
-              <span className="font-medium text-slate-900">{item.by}</span> {item.submitted ? "reported" : "moved"}{" "}
+              <span className="font-semibold text-slate-900">{item.by}</span> {item.submitted ? "reported" : "moved"}{" "}
               <Link href={`/dashboard/reports/${item.reportId}`} className="font-mono text-[13px] font-medium text-brand-700 hover:underline">
                 {item.reportId}
               </Link>
               {!item.submitted && (
                 <>
-                  {" "}to <span className="font-medium text-slate-900">{item.status}</span>
+                  {" "}to <span className="font-semibold text-slate-900">{item.status}</span>
                 </>
               )}
             </p>

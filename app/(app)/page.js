@@ -162,7 +162,7 @@ async function SupportHome({ user }) {
         ]}
       />
 
-      <div className="grid grid-cols-1 items-stretch gap-4 lg:min-h-[27.5rem] lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-stretch gap-4 lg:min-h-[26rem] lg:grid-cols-3">
         <HomeSection id="oldest-waiting" title="Oldest waiting" subtitle="Pending, oldest first" icon={ICONS.waiting} count={oldestFirst.length}>
           {oldestFirst.length === 0 ? (
             <EmptyState bordered={false} title="Nothing pending" message="Every report has been picked up." />
@@ -176,12 +176,12 @@ async function SupportHome({ user }) {
                   >
                     <IssueIcon issueType={r.issueType} status={r.status} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-slate-900 group-hover:text-brand-700">{r.issueType}</p>
+                      <p className="truncate text-[15px] font-semibold text-slate-900 group-hover:text-brand-700">{r.issueType}</p>
                       <p className="mt-0.5 truncate text-xs text-slate-500">
                         <span className="font-mono">{r.id}</span> · {r.labName} · {r.pcNumber}
                       </p>
                     </div>
-                    <p className="tabular shrink-0 text-right text-sm font-semibold text-crimson-700">
+                    <p className="tabular shrink-0 text-right text-base font-bold text-crimson-700">
                       {formatAge(r.createdAt)}
                       <span className="block text-[11px] font-normal text-slate-500">waiting</span>
                     </p>

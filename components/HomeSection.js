@@ -9,14 +9,14 @@ export default function HomeSection({ id, title, subtitle, icon, count, link, ch
       <div className="flex items-center justify-between gap-3 px-5 py-4">
         <div className="flex min-w-0 items-center gap-3">
           {icon && (
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-700 text-white shadow-sm shadow-brand-900/20" aria-hidden="true">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-md shadow-brand-900/25" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
                 {icon}
               </svg>
             </span>
           )}
           <div className="min-w-0">
-            <h2 id={id} className="text-[15px] font-semibold text-slate-900">
+            <h2 id={id} className="text-base font-bold tracking-tight text-slate-900">
               {title}
             </h2>
             {subtitle && <p className="truncate text-sm text-slate-500">{subtitle}</p>}
@@ -28,7 +28,7 @@ export default function HomeSection({ id, title, subtitle, icon, count, link, ch
           </Link>
         ) : (
           count !== undefined && (
-            <span className="tabular shrink-0 rounded-full bg-white/70 px-2.5 py-0.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-900/10 ring-inset">
+            <span className="tabular shrink-0 rounded-full bg-slate-900 px-2.5 py-0.5 text-sm font-bold text-white ring-1 ring-slate-900/10 ring-inset">
               {count}
             </span>
           )
