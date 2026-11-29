@@ -2,7 +2,7 @@
 
 LabFix lets students and faculty report broken computers in the university computer labs. They take a photo, pick the lab and PC number, describe the problem, and submit. IT Support staff see every report on a dashboard and update each report's status (**Pending → In Progress → Resolved**).
 
-> **Current stage: interface only.** The backend uses **in-memory mock data**, and nothing is connected to AWS yet. Data resets when the server restarts, and uploaded photos are checked but not saved.
+> **Ready for AWS.** With no AWS settings, the app runs on **in-memory mock data** (resets on restart) and photos are checked but not saved. Set `DB_HOST` in `.env.local` and it uses **RDS MySQL**; set `S3_BUCKET` and photos go to **Amazon S3**. No code changes needed. See [DEPLOYMENT.md](DEPLOYMENT.md).
 
 Built with **Next.js 16 (App Router, JavaScript)** and **Tailwind CSS 4**. The only dependencies are `next`, `react`, `react-dom`, and Tailwind.
 
@@ -102,8 +102,10 @@ LabFix/
 │   ├── Timeline.js, PhotoPlaceholder.js               Report details parts
 │   └── Alert.js, EmptyState.js, PageHeader.js, SubmitButton.js, Spinner.js, Logo.js
 ├── lib/                          Server logic (no UI)
-│   ├── data.js                   ALL mock data + data functions  ← replace with RDS later
-│   ├── storage.js                Photo upload placeholder       ← replace with S3 later
+│   ├── data.js                   Picks the data source: MySQL if DB_HOST is set, else mock
+│   ├── data-mysql.js             Data functions on RDS MySQL (prepared statements)
+│   ├── data-mock.js              Same functions on in-memory mock data
+│   ├── storage.js                Photos on S3 if S3_BUCKET is set (pre-signed URLs), else placeholder
 │   ├── session.js                Signed session cookie + role checks
 │   ├── validation.js             Server-side input + photo validation
 │   ├── password.js               scrypt password hashing
@@ -113,6 +115,9 @@ LabFix/
 │   ├── status-styles.js          Color of each status (badge, dot, card edge)
 │   ├── ui.js                     Shared button / input / card classes (one look everywhere)
 │   └── format.js                 Date formatting ("Nov 19, 2026", "3 days ago")
+├── db/schema.sql, db/app-user.sql   MySQL tables + labs, and the limited app account
+├── scripts/create-user.mjs       Creates login accounts (hashed passwords) in MySQL
+├── deploy/                       Nginx config and IAM policy for AWS
 ├── next.config.mjs               Security headers, poweredByHeader: false
 ├── .env.example                  Example environment variables (copy to .env.local)
 ├── DEPLOYMENT.md                 Step-by-step AWS Free Tier deployment guide
@@ -141,10 +146,10 @@ LabFix/
 
 See **[DEPLOYMENT.md](DEPLOYMENT.md)** for the full step-by-step AWS Free Tier guide. Summary:
 
-1. **Connect RDS MySQL in `lib/data.js`.** Install `mysql2`, create a connection pool from `DB_HOST`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME`, and replace each function body at its `// TODO: replace with RDS MySQL query` comment. Keep the function names and return shapes the same so no page needs to change. Always use `?` placeholders (prepared statements).
-2. **Connect Amazon S3 in `lib/storage.js`.** Install `@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner`, then uncomment the example code. Credentials come from the **EC2 IAM Role**, so there are no access keys in code or `.env`. Keep the bucket private and show photos with short-lived pre-signed URLs.
+1. **RDS MySQL:** run `db/schema.sql` and `db/app-user.sql`, set the `DB_*` values in `.env.local`, and create accounts with `node --env-file=.env.local scripts/create-user.mjs`. The data code is already in `lib/data-mysql.js`.
+2. **Amazon S3:** create a private bucket, attach an IAM Role with `deploy/iam-s3-policy.json` to the EC2 instance, and set `AWS_REGION` and `S3_BUCKET`. No access keys anywhere.
 3. **Deploy to EC2 with PM2 + Nginx.**
    - Run `npm ci && npm run build`, then `pm2 start npm --name labfix -- start`.
-   - Nginx proxies port 80 to `127.0.0.1:3000`, with `client_max_body_size 6M;` so 5 MB photos can be uploaded. It must pass the `Host` and `X-Forwarded-For` headers.
+   - Nginx proxies port 80 to `127.0.0.1:3000` (ready-made config: `deploy/nginx-labfix.conf`).
    - A t3.micro has only 1 GB RAM, so **add a swap file** before running `npm run build` (or build on your computer and copy the `.next` folder).
    - Keep `COOKIE_SECURE=false` while using plain HTTP. Change it to `true` once HTTPS is set up.

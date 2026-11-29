@@ -21,6 +21,20 @@ The guide has three parts, so the app keeps working after each one:
 - **Part B**: Add S3 + the IAM Role for photos.
 - **Part C**: Add RDS MySQL for real data.
 
+Parts B and C need **no code changes**. The app switches by itself:
+`S3_BUCKET` set → photos go to S3; `DB_HOST` set → data comes from MySQL.
+Leave them empty and it keeps using the placeholder photo and mock data.
+
+Ready-made files used below:
+
+| File | What it is |
+|---|---|
+| `deploy/nginx-labfix.conf` | Nginx config (Step 8) |
+| `deploy/iam-s3-policy.json` | IAM policy for the photo bucket (Part B) |
+| `db/schema.sql` | Tables + the computer labs (Part C) |
+| `db/app-user.sql` | The limited database account the app uses (Part C) |
+| `scripts/create-user.mjs` | Creates login accounts with hashed passwords (Part C) |
+
 ---
 
 ## Step 0: Before you start (avoid surprise bills)
@@ -135,28 +149,18 @@ free -h   # "Swap:" should now show about 1.0G
 
 ## Step 5: Copy the code to the server
 
-**Option 1: GitHub (recommended).** Push the project to GitHub first (`.gitignore` already keeps `.env.local` and `node_modules` out). Then on EC2:
-
 ```bash
 cd ~
-git clone https://github.com/<your-username>/labfix.git
-cd labfix
+git clone https://github.com/AaronPublic/LabFix.git
+cd LabFix        # capital L and F
 ```
 
-**Option 2: Upload from your computer** (without `node_modules` and `.next`):
-
-```bash
-# Run on YOUR computer, inside the folder that contains LabFix
-scp -i labfix-key.pem -r LabFix/app LabFix/components LabFix/lib LabFix/public \
-  LabFix/package.json LabFix/package-lock.json LabFix/next.config.mjs \
-  LabFix/postcss.config.mjs LabFix/jsconfig.json LabFix/.env.example \
-  ec2-user@<EC2_PUBLIC_IP>:~/labfix/
-```
+If the repository is **private**, Git asks for a username and password. Use your GitHub username, and a **Personal Access Token** as the password (GitHub → Settings → Developer settings → Personal access tokens), not your real password.
 
 ## Step 6: Create the environment file on the server
 
 ```bash
-cd ~/labfix
+cd ~/LabFix
 cp .env.example .env.local
 
 # Generate a strong secret and put it in the file
@@ -172,7 +176,7 @@ cat .env.local         # check: SESSION_SECRET is filled in, COOKIE_SECURE=false
 ## Step 7: Build and start with PM2
 
 ```bash
-cd ~/labfix
+cd ~/LabFix
 npm ci
 npm run build          # takes a few minutes on t3.micro
 
@@ -185,40 +189,11 @@ curl -I http://127.0.0.1:3000/login    # should return HTTP/1.1 200
 
 ## Step 8: Configure Nginx as a reverse proxy
 
-```bash
-sudo nano /etc/nginx/conf.d/labfix.conf
-```
-
-Paste:
-
-```nginx
-server {
-    listen 80;
-    server_name _;
-
-    # Allow photo uploads up to 5 MB (+ form fields). Without this, Nginx
-    # rejects uploads larger than 1 MB with "413 Request Entity Too Large".
-    client_max_body_size 6M;
-
-    location / {
-        proxy_pass http://127.0.0.1:3000;
-        proxy_http_version 1.1;
-
-        # LabFix needs these:
-        proxy_set_header Host $host;                                   # same-origin (CSRF) check
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;   # real IP for the login rate limit
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-Proto $scheme;
-
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
-    }
-}
-```
-
-Then:
+The config is in the repository: `deploy/nginx-labfix.conf`. It allows 5 MB photo uploads and passes the headers LabFix needs (`Host` for the CSRF check, `X-Forwarded-For` for the login rate limit).
 
 ```bash
+cd ~/LabFix
+sudo cp deploy/nginx-labfix.conf /etc/nginx/conf.d/labfix.conf
 sudo nginx -t                         # "syntax is ok"
 sudo systemctl enable --now nginx
 sudo systemctl reload nginx
@@ -252,41 +227,23 @@ No CORS setup is needed, because photos are uploaded through the server, not dir
 **IAM → Roles → Create role**
 1. Trusted entity: **AWS service → EC2** → Next.
 2. Skip the managed policies → Next → name it **`LabFixEC2Role`** → Create role.
-3. Open the role → **Add permissions → Create inline policy → JSON** and paste the policy below (replace the bucket name). This gives **least privilege**: the role can only read and write photos inside `reports/`.
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "LabFixPhotos",
-      "Effect": "Allow",
-      "Action": ["s3:PutObject", "s3:GetObject"],
-      "Resource": "arn:aws:s3:::labfix-photos-<your-name>-<random>/reports/*"
-    }
-  ]
-}
-```
-
+3. Open the role → **Add permissions → Create inline policy → JSON** and paste `deploy/iam-s3-policy.json` from the repository, with `REPLACE-WITH-YOUR-BUCKET-NAME` changed to your bucket name. This gives **least privilege**: the role can only read and write photos inside `reports/`.
 4. Name it `LabFixS3Photos` → Create policy.
 5. Attach it to the instance: **EC2 → select `labfix-web` → Actions → Security → Modify IAM role → `LabFixEC2Role` → Update IAM role**.
 
-## B3: Update the code (`lib/storage.js` only)
-```bash
-cd ~/labfix
-npm install @aws-sdk/client-s3 @aws-sdk/s3-request-presigner
-```
-In `lib/storage.js`, uncomment the example code (move the `import` lines to the top of the file) and remove the placeholder `return null`. Add to `.env.local`:
+## B3: Turn on S3 (settings only, no code changes)
+On the server, edit `.env.local` (`nano ~/LabFix/.env.local`) and set:
 ```
 AWS_REGION=ap-southeast-1
 S3_BUCKET=labfix-photos-<your-name>-<random>
 ```
 Do **not** add `AWS_ACCESS_KEY_ID` or `AWS_SECRET_ACCESS_KEY`. The SDK gets temporary credentials from the IAM Role automatically.
 
-No page changes are needed. Once `getPhotoUrl()` returns a pre-signed URL, `components/PhotoPlaceholder.js` shows the real photo instead of the placeholder box. Then rebuild:
+Restart the app (no rebuild needed for settings):
 ```bash
-npm run build && pm2 restart labfix
+pm2 restart labfix
 ```
+Test: submit a report with a photo, then open it as IT Support. The real photo shows instead of the placeholder box, and the file appears in the bucket under `reports/`.
 
 ---
 
@@ -317,116 +274,59 @@ Creating the database takes about 5–10 minutes. Then copy the **Endpoint** (fo
 ## C2: Create the tables (from EC2)
 ```bash
 sudo dnf install -y mariadb105          # MySQL-compatible command-line client
-mysql -h <RDS_ENDPOINT> -u admin -p labfix
+cd ~/LabFix
+
+# 1. Tables + the computer labs (edit the labs at the bottom of the file first if needed)
+mysql -h <RDS_ENDPOINT> -u admin -p labfix < db/schema.sql
+
+# 2. The app's own limited account: open db/app-user.sql, replace
+#    CHANGE-ME-to-a-long-random-password with a strong password, then:
+mysql -h <RDS_ENDPOINT> -u admin -p labfix < db/app-user.sql
 ```
 
-```sql
--- A separate app user with only the permissions the app needs
-CREATE USER 'labfix_app'@'%' IDENTIFIED BY '<another-strong-password>';
-GRANT SELECT, INSERT, UPDATE ON labfix.* TO 'labfix_app'@'%';
-
-CREATE TABLE labs (
-  id        VARCHAR(20)  PRIMARY KEY,           -- e.g. 'lab-1'
-  name      VARCHAR(100) NOT NULL,
-  building  VARCHAR(100) NOT NULL
-);
-
-CREATE TABLE users (
-  id             VARCHAR(20)  PRIMARY KEY,
-  name           VARCHAR(100) NOT NULL,
-  email          VARCHAR(254) NOT NULL UNIQUE,
-  role           ENUM('reporter','it_support') NOT NULL,
-  password_hash  VARCHAR(200) NOT NULL          -- "salt:hash" from lib/password.js
-);
-
-CREATE TABLE reports (
-  id           INT AUTO_INCREMENT PRIMARY KEY,  -- shown as LF-0001 in the app
-  lab_id       VARCHAR(20)  NOT NULL,
-  pc_number    VARCHAR(10)  NOT NULL,
-  issue_type   VARCHAR(50)  NOT NULL,
-  description  VARCHAR(500) NOT NULL,
-  photo_key    VARCHAR(255) NOT NULL,           -- S3 object key, not the photo itself
-  status       ENUM('Pending','In Progress','Resolved') NOT NULL DEFAULT 'Pending',
-  reporter_id  VARCHAR(20)  NOT NULL,
-  created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  FOREIGN KEY (lab_id) REFERENCES labs(id),
-  FOREIGN KEY (reporter_id) REFERENCES users(id)
-);
-
-CREATE TABLE report_history (
-  id          INT AUTO_INCREMENT PRIMARY KEY,
-  report_id   INT NOT NULL,
-  status      ENUM('Pending','In Progress','Resolved') NOT NULL,
-  remarks     VARCHAR(300),
-  changed_by  VARCHAR(20) NOT NULL,
-  changed_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (report_id) REFERENCES reports(id),
-  FOREIGN KEY (changed_by) REFERENCES users(id)
-);
-
-INSERT INTO labs VALUES
- ('lab-1','Computer Lab 1','Main Building, 2F'),
- ('lab-2','Computer Lab 2','Main Building, 2F'),
- ('lab-3','Computer Lab 3','Engineering Building, 3F'),
- ('lab-4','Computer Lab 4','Engineering Building, 3F');
-```
-
-Add users with password hashes made by `lib/password.js`, never plain text:
+## C3: Connect the app (settings only, no code changes)
+Download the RDS certificate bundle, so the app checks it is really talking to your database:
 ```bash
-node -e "import('./lib/password.js').then(m => console.log(m.hashPassword('YourNewPassword!')))"
+curl -o ~/rds-ca.pem https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem
 ```
-
-## C3: Update the code (`lib/data.js` only)
-```bash
-npm install mysql2
-```
-Add to `.env.local`:
+Edit `.env.local` and set:
 ```
 DB_HOST=<RDS_ENDPOINT>
+DB_PORT=3306
 DB_USER=labfix_app
-DB_PASSWORD=<another-strong-password>
+DB_PASSWORD=<the password you put in db/app-user.sql>
 DB_NAME=labfix
+DB_SSL_CA=/home/ec2-user/rds-ca.pem
 ```
-In `lib/data.js`, create one connection pool and replace each function body at its `// TODO: replace with RDS MySQL query` comment. Keep the same function names and return shapes. For example:
-```js
-import mysql from "mysql2/promise";
 
-const pool = mysql.createPool({
-  host: process.env.DB_HOST,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-  connectionLimit: 5,
-});
-
-export async function getLabs() {
-  const [rows] = await pool.query("SELECT id, name, building FROM labs ORDER BY name");
-  return rows;
-}
-
-export async function findUserByEmail(email) {
-  // ALWAYS use ? placeholders. Never put user input directly into SQL.
-  const [rows] = await pool.query(
-    "SELECT id, name, email, role, password_hash AS passwordHash FROM users WHERE email = ?",
-    [String(email).toLowerCase()]
-  );
-  return rows[0] || null;
-}
+## C4: Create the login accounts
+With MySQL on, the demo accounts no longer exist. Create real ones (the script asks for the password and stores only its hash):
+```bash
+cd ~/LabFix
+node --env-file=.env.local scripts/create-user.mjs --role it_support --name "Maria Santos" --email maria@school.edu
+node --env-file=.env.local scripts/create-user.mjs --role reporter   --name "Juan Dela Cruz" --email juan@school.edu
 ```
-Then `npm run build && pm2 restart labfix`.
+`--role` is `reporter` (students and faculty) or `it_support`. Run it once per person.
+
+Then restart and test:
+```bash
+pm2 restart labfix
+pm2 logs labfix --lines 20     # no database errors
+```
+Log in with an account you just made, submit a report, then restart the app (`pm2 restart labfix`): the report is still there, because it is now saved in RDS.
 
 ---
 
 ## Step 10: Updating the app later
 
 ```bash
-cd ~/labfix
-git pull                  # or upload the changed files again
+cd ~/LabFix
+git pull
 npm ci
 npm run build
 pm2 restart labfix
 ```
+Changing only `.env.local` needs just `pm2 restart labfix` (no rebuild).
 
 ### Optional: HTTPS
 HTTPS needs a domain name (for example, a free subdomain). Point it to the EC2 IP, open port **443** in `labfix-web-sg`, then:
@@ -448,6 +348,9 @@ After HTTPS works, set `COOKIE_SECURE=true` in `.env.local` and run `pm2 restart
 | `npm run build` is killed / very slow | Not enough memory. Add the swap file (Step 4) |
 | "Invalid request." (403) on login | Nginx is not passing `proxy_set_header Host $host;` |
 | Can't connect to RDS | `labfix-db-sg` must allow 3306 from `labfix-web-sg`, and both must be in the same VPC |
+| `Access denied for user 'labfix_app'` | `DB_PASSWORD` does not match the one in `db/app-user.sql` |
+| `ENOENT ... rds-ca.pem` | `DB_SSL_CA` points to a file that does not exist. Download it again (C3) |
+| Can't log in after Part C | Demo accounts do not exist in MySQL. Create accounts with `scripts/create-user.mjs` (C4) |
 | S3 `AccessDenied` | IAM role not attached to the instance, or the bucket name / `reports/*` path in the policy is wrong |
 
 ---
