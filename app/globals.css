@@ -52,13 +52,133 @@
   --color-crimson-800: #8d1926;
   --color-crimson-900: #761a25;
 
-  /* Page background: a very light cool gray, so white cards stand out. */
-  --color-canvas: #f6f7f9;
+  /* Page background under the soft color wash (see body::before). */
+  --color-canvas: #f3f5f9;
 }
 
 body {
   @apply bg-canvas text-slate-900 antialiased;
   font-feature-settings: "cv11", "ss01";
+}
+
+/* Soft wash of the school colors behind every page, so the glass cards
+   have something to blur. Low saturation on purpose: easy on the eyes.
+   A fixed layer (not background-attachment: fixed) keeps scrolling smooth. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42rem 30rem at 6% -6%, rgb(58 96 191 / 0.26), transparent 70%),
+    radial-gradient(36rem 26rem at 98% 4%, rgb(251 191 36 / 0.22), transparent 70%),
+    radial-gradient(40rem 30rem at 50% 55%, rgb(91 128 210 / 0.12), transparent 70%),
+    radial-gradient(38rem 28rem at 88% 100%, rgb(201 37 53 / 0.12), transparent 70%),
+    radial-gradient(32rem 26rem at 2% 96%, rgb(58 96 191 / 0.16), transparent 70%);
+}
+
+/* ---------- Glass surfaces ---------- */
+
+/* Frosted white card for light pages. */
+@utility glass {
+  background-color: rgb(255 255 255 / 0.52);
+  border: 1px solid rgb(255 255 255 / 0.75);
+  box-shadow:
+    0 0 0 1px rgb(15 23 42 / 0.04),
+    0 1px 2px rgb(15 23 42 / 0.04),
+    0 12px 32px -18px rgb(15 23 42 / 0.2);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+}
+
+/* Lighter glass for things inside a glass card (inputs, remark boxes, tabs). */
+@utility glass-inset {
+  background-color: rgb(255 255 255 / 0.5);
+  box-shadow: inset 0 0 0 1px rgb(15 23 42 / 0.06);
+}
+
+/* Smoky glass for dark (school-blue) backgrounds. */
+@utility glass-dark {
+  background-color: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 20px 40px -24px rgb(0 0 0 / 0.5);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+
+/* No blur support, or the user asked for less transparency: use solid cards. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background-color: rgb(255 255 255 / 0.95);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background-color: #fff;
+  }
+  .glass-dark {
+    background-color: rgb(255 255 255 / 0.1);
+  }
+}
+
+/* ---------- Login "live ticket" animation (components/LiveTicket.js) ----------
+   One 12s loop: Pending (0-33%) -> In Progress (33-66%) -> Resolved (66-100%).
+   Without animation (reduce motion), the default styles show the Resolved state. */
+.lt-phase-1,
+.lt-phase-2 {
+  opacity: 0;
+}
+.lt-anim .lt-phase-1 {
+  animation: lt-phase-1 12s infinite;
+}
+.lt-anim .lt-phase-2 {
+  animation: lt-phase-2 12s infinite;
+}
+.lt-anim .lt-phase-3 {
+  animation: lt-phase-3 12s infinite;
+}
+.lt-anim .lt-step-2 {
+  animation: lt-step-2 12s infinite;
+}
+.lt-anim .lt-step-3 {
+  animation: lt-step-3 12s infinite;
+}
+.lt-anim .lt-float {
+  animation: lt-float 6s ease-in-out infinite;
+}
+
+@keyframes lt-phase-1 {
+  0%, 30% { opacity: 1; }
+  33%, 97% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes lt-phase-2 {
+  0%, 30% { opacity: 0; }
+  33%, 63% { opacity: 1; }
+  66%, 100% { opacity: 0; }
+}
+@keyframes lt-phase-3 {
+  0%, 63% { opacity: 0; }
+  66%, 97% { opacity: 1; }
+  100% { opacity: 0; }
+}
+/* Timeline rows and progress segments: appear at their phase, stay until the loop restarts. */
+@keyframes lt-step-2 {
+  0%, 30% { opacity: 0; transform: translateY(4px); }
+  34%, 96% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@keyframes lt-step-3 {
+  0%, 63% { opacity: 0; transform: translateY(4px); }
+  67%, 96% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@keyframes lt-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
 }
 
 /* Counts and IDs line up when numbers change. */
@@ -81,6 +201,9 @@ select {
 
 /* Respect the "reduce motion" setting. */
 @media (prefers-reduced-motion: reduce) {
+  .lt-anim * {
+    animation: none !important;
+  }
   *,
   *::before,
   *::after {

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import LabIllustration from "@/components/LabIllustration";
+import LiveTicket from "@/components/LiveTicket";
 import LoginForm from "@/components/LoginForm";
 import Logo from "@/components/Logo";
 import SchoolStripe from "@/components/SchoolStripe";
@@ -14,11 +14,6 @@ const DEMO_ACCOUNTS = [
   { role: "IT Support", email: "itsupport@labfix.edu", password: "Support123!" },
 ];
 
-const STEPS = [
-  { title: "Snap a photo", text: "Of the broken PC" },
-  { title: "Tell us where", text: "Lab and PC number" },
-  { title: "Track the fix", text: "Pending to Resolved" },
-];
 
 export default async function LoginPage() {
   // Already logged in? Go to your home page.
@@ -52,26 +47,16 @@ export default async function LoginPage() {
             </p>
           </div>
 
-          <div className="mt-10 hidden max-w-sm lg:block">
-            <LabIllustration />
+          <div className="my-auto hidden pt-14 pb-6 lg:block lg:pr-10">
+            <LiveTicket />
           </div>
-
-          <ol className="mt-auto hidden grid-cols-3 gap-4 border-t border-white/10 pt-6 lg:grid">
-            {STEPS.map((step, i) => (
-              <li key={step.title}>
-                <span className="font-mono text-xs text-gold-300">0{i + 1}</span>
-                <p className="mt-1 text-sm font-medium">{step.title}</p>
-                <p className="text-xs text-brand-100/70">{step.text}</p>
-              </li>
-            ))}
-          </ol>
         </div>
       </section>
 
       {/* Right: login form */}
-      <section className="flex flex-1 flex-col bg-white px-4 sm:px-6">
+      <section className="flex flex-1 flex-col px-4 sm:px-6">
         <div className="flex flex-1 items-center justify-center py-12">
-          <div className="w-full max-w-sm">
+          <div className="glass w-full max-w-md rounded-3xl p-6 sm:p-10">
             <span className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-brand-100">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
                 <rect x="4" y="11" width="16" height="10" rx="2" />
@@ -87,7 +72,7 @@ export default async function LoginPage() {
             </p>
 
             {showDemo && (
-              <div className="mt-10 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm">
+              <div className="glass-inset mt-8 rounded-xl p-4 text-sm">
                 <p className="mb-2 text-xs font-medium tracking-wide text-slate-500 uppercase">Demo accounts · development only</p>
                 <ul className="space-y-2 text-slate-700">
                   {DEMO_ACCOUNTS.map((acc) => (

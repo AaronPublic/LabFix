@@ -63,7 +63,7 @@ export default function Navbar({ user }) {
   const isActive = (href) => pathname === href || (href !== "/" && pathname.startsWith(href + "/"));
 
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
+    <header className="sticky top-0 z-20 border-b border-white/70 bg-white/65 shadow-[0_1px_0_rgb(15_23_42/0.04)] backdrop-blur-xl backdrop-saturate-150">
       <SchoolStripe className="h-[3px]" />
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
         <div className="flex h-full items-center gap-8">
@@ -101,7 +101,7 @@ export default function Navbar({ user }) {
           <button
             onClick={logout}
             disabled={loggingOut}
-            className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-slate-600 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-60"
+            className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-slate-600 transition-colors duration-150 hover:bg-white/70 hover:text-slate-900 disabled:opacity-60"
           >
             {loggingOut && <Spinner />}
             Log out
@@ -110,7 +110,7 @@ export default function Navbar({ user }) {
 
         {/* Mobile menu button */}
         <button
-          className="-mr-2 flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 md:hidden"
+          className="-mr-2 flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-white/70 md:hidden"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
@@ -124,7 +124,7 @@ export default function Navbar({ user }) {
 
       {/* Mobile menu */}
       {menuOpen && (
-        <div id="mobile-menu" className="border-t border-slate-200 bg-white px-4 pt-3 pb-4 md:hidden">
+        <div id="mobile-menu" className="border-t border-slate-900/[0.06] px-4 pt-3 pb-4 md:hidden">
           <div className="mb-3 px-2">
             <UserChip user={user} />
           </div>
@@ -137,18 +137,18 @@ export default function Navbar({ user }) {
                 onClick={() => setMenuOpen(false)}
                 aria-current={active ? "page" : undefined}
                 className={`flex min-h-11 items-center rounded-lg px-3 text-[15px] font-medium ${
-                  active ? "bg-brand-50 text-brand-800" : "text-slate-700 hover:bg-slate-50"
+                  active ? "bg-brand-50 text-brand-800" : "text-slate-700 hover:bg-white/60"
                 }`}
               >
                 {link.label}
               </Link>
             );
           })}
-          <div className="mt-2 border-t border-slate-100 pt-2">
+          <div className="mt-2 border-t border-slate-900/[0.06] pt-2">
             <button
               onClick={logout}
               disabled={loggingOut}
-              className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-[15px] font-medium text-slate-600 hover:bg-slate-50"
+              className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-[15px] font-medium text-slate-600 hover:bg-white/60"
             >
               {loggingOut && <Spinner />}
               Log out

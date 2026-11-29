@@ -65,7 +65,7 @@ export default function StatusUpdateForm({ reportId, currentStatus }) {
               <label
                 key={s}
                 className={`flex min-h-11 items-center gap-3 rounded-lg border px-3 text-sm transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-600 ${
-                  selected ? "border-brand-600 bg-brand-50/60 font-medium text-slate-900" : "border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+                  selected ? "border-brand-600 bg-brand-50/60 font-medium text-slate-900" : "border-slate-200 bg-white/50 text-slate-700 hover:border-slate-300 hover:bg-white/80"
                 }`}
               >
                 <input type="radio" name="status" value={s} checked={selected} onChange={() => setStatus(s)} className="sr-only" />

@@ -18,7 +18,7 @@ export default function HomeSection({ id, title, subtitle, link, children }) {
           </Link>
         )}
       </div>
-      <div className="border-t border-slate-100">{children}</div>
+      <div className="border-t border-slate-900/[0.06]">{children}</div>
     </section>
   );
 }

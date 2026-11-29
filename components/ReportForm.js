@@ -175,7 +175,7 @@ export default function ReportForm({ labs }) {
         </div>
         <h2 className="text-xl font-semibold text-slate-900">Report submitted</h2>
         <p className="mt-1.5 text-slate-600">IT Support can see it now. You can follow its status on My Reports.</p>
-        <div className="mx-auto mt-6 inline-flex flex-col rounded-lg border border-slate-200 bg-slate-50 px-6 py-3">
+        <div className="glass-inset mx-auto mt-6 inline-flex flex-col rounded-xl px-6 py-3">
           <span className="text-xs text-slate-500">Report ID</span>
           <span className="font-mono text-xl font-semibold text-slate-900">{submittedId}</span>
         </div>
@@ -203,7 +203,7 @@ export default function ReportForm({ labs }) {
         </div>
       )}
 
-      <div className="divide-y divide-slate-100">
+      <div className="divide-y divide-slate-900/[0.06]">
         {/* Step 1: where */}
         <Step number="1" title="Where is the computer?" hint="Choose the lab and type the number on the PC's label.">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -266,7 +266,7 @@ export default function ReportForm({ labs }) {
                     className={`flex min-h-10 items-center rounded-full border px-3.5 text-sm select-none transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-600 ${
                       selected
                         ? "border-brand-700 bg-brand-700 font-medium text-white"
-                        : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50"
+                        : "border-slate-300 bg-white/70 text-slate-700 hover:border-slate-400 hover:bg-white/60"
                     }`}
                   >
                     <input
@@ -313,9 +313,9 @@ export default function ReportForm({ labs }) {
         {/* Step 3: photo */}
         <Step number="3" title="Add a photo" hint="A clear photo helps IT Support fix it faster.">
           {previewUrl ? (
-            <div className="overflow-hidden rounded-lg border border-slate-200">
-              <img src={previewUrl} alt="Preview of the selected photo" className="mx-auto max-h-72 w-auto bg-slate-50 object-contain" />
-              <div className="flex items-center justify-between gap-3 border-t border-slate-200 bg-white px-3 py-2 text-sm">
+            <div className="glass-inset overflow-hidden rounded-lg">
+              <img src={previewUrl} alt="Preview of the selected photo" className="mx-auto max-h-72 w-auto object-contain" />
+              <div className="flex items-center justify-between gap-3 border-t border-slate-900/[0.06] bg-white/60 px-3 py-2 text-sm">
                 <span className="truncate text-slate-600">
                   {photo.name} · {(photo.size / 1024 / 1024).toFixed(2)} MB
                 </span>
@@ -328,7 +328,7 @@ export default function ReportForm({ labs }) {
             <label
               htmlFor="photo"
               className={`flex flex-col items-center justify-center rounded-lg border border-dashed px-4 py-8 text-center transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-600 ${
-                errors.photo ? "border-crimson-300 bg-crimson-50/50" : "border-slate-300 bg-slate-50/60 hover:border-brand-400 hover:bg-brand-50/40"
+                errors.photo ? "border-crimson-300 bg-crimson-50/50" : "border-slate-300 bg-white/40 hover:border-brand-400 hover:bg-white/70"
               }`}
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="mb-2 h-7 w-7 text-slate-400" aria-hidden="true">
@@ -354,7 +354,7 @@ export default function ReportForm({ labs }) {
         </Step>
       </div>
 
-      <div className="flex flex-col-reverse items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/70 px-5 py-4 sm:flex-row sm:px-7">
+      <div className="flex flex-col-reverse items-center justify-between gap-3 border-t border-slate-900/[0.06] bg-white/35 px-5 py-4 sm:flex-row sm:px-7">
         <p className="text-xs text-slate-500">
           <span className="text-crimson-600">*</span> Required
         </p>

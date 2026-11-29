@@ -41,7 +41,7 @@ export default function LabStatusBoard({ labs, linkReports = false }) {
           : "These PCs are already reported. No need to report them again."
       }
     >
-      <ul className="divide-y divide-slate-100">
+      <ul className="divide-y divide-slate-900/[0.06]">
         {labs.map((lab) => (
           <li key={lab.id} className="px-4 py-3.5 sm:px-5">
             <div className="flex items-baseline justify-between gap-3">
@@ -76,7 +76,7 @@ export default function LabStatusBoard({ labs, linkReports = false }) {
           </li>
         ))}
       </ul>
-      <p className="flex gap-4 border-t border-slate-100 px-4 py-3 text-xs text-slate-500 sm:px-5">
+      <p className="flex gap-4 border-t border-slate-900/[0.06] px-4 py-3 text-xs text-slate-500 sm:px-5">
         {[STATUSES.PENDING, STATUSES.IN_PROGRESS].map((s) => (
           <span key={s} className="inline-flex items-center gap-1.5">
             <span className={`h-2 w-2 rounded-full ${statusStyle(s).dot}`} aria-hidden="true" />

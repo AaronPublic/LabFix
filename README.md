@@ -61,7 +61,7 @@ The login page shows these accounts only when `NODE_ENV` is not `"production"`, 
 LabFix/
 ├── app/                          Pages and API routes (Next.js App Router)
 │   ├── layout.js                 Root HTML layout
-│   ├── globals.css               Theme: school color tokens (brand / gold / crimson), fonts, focus, reduced motion
+│   ├── globals.css               Theme: school colors, glass surfaces (glass / glass-dark), login animation, reduced motion
 │   ├── not-found.js              404 page
 │   ├── login/page.js             Login page (shows demo accounts in development)
 │   ├── (app)/                    Logged-in pages (the "(app)" group does not appear in URLs)
@@ -84,6 +84,7 @@ LabFix/
 │   ├── Navbar.js                 Logo, role-based links, user name, Log out
 │   ├── StatusBadge.js            Pending (red), In Progress (yellow), Resolved (blue)
 │   ├── LabStatusBoard.js         Home: open PCs per lab, as status-colored chips
+│   ├── LiveTicket.js             Login art: a ticket that moves Pending → In Progress → Resolved
 │   ├── ActivityList.js           Home (IT Support): latest status changes
 │   ├── HomeSection.js            Home: titled card used for each block
 │   ├── ReportButton.js           Yellow "Report an Issue" button

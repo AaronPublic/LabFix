@@ -30,7 +30,7 @@ function Detail({ label, children, wide = false }) {
 function Card({ title, children }) {
   return (
     <section className={cardClass}>
-      <h2 className="border-b border-slate-100 px-5 py-3.5 font-semibold text-slate-900">{title}</h2>
+      <h2 className="border-b border-slate-900/[0.06] px-5 py-3.5 font-semibold text-slate-900">{title}</h2>
       <div className="p-5">{children}</div>
     </section>
   );

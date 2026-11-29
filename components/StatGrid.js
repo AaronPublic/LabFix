@@ -19,12 +19,12 @@ function Tile({ item }) {
 export default function StatGrid({ items }) {
   const cols = items.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3";
   return (
-    <ul className={`mb-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 ${cols}`}>
+    <ul className={`mb-8 grid grid-cols-2 gap-3 lg:gap-4 ${cols}`}>
       {items.map((item, i) => (
         // With an odd count, the last tile spans the row on phones.
-        <li key={item.label} className={`bg-white ${items.length % 2 && i === items.length - 1 ? "col-span-2 lg:col-span-1" : ""}`}>
+        <li key={item.label} className={`glass overflow-hidden rounded-2xl ${items.length % 2 && i === items.length - 1 ? "col-span-2 lg:col-span-1" : ""}`}>
           {item.href ? (
-            <Link href={item.href} className="block h-full p-4 transition-colors duration-150 hover:bg-slate-50 focus-visible:-outline-offset-2 sm:p-5">
+            <Link href={item.href} className="block h-full rounded-2xl p-4 transition-colors duration-150 hover:bg-white/50 sm:p-5">
               <Tile item={item} />
             </Link>
           ) : (

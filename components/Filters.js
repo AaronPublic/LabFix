@@ -20,7 +20,7 @@ export default function Filters({ labs, lab, status, counts }) {
   return (
     <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
       <nav aria-label="Filter by status" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        <ul className="inline-flex gap-1 rounded-lg border border-slate-200 bg-white p-1">
+        <ul className="glass inline-flex gap-1 rounded-xl p-1">
           {tabs.map((tab) => {
             const active = status === tab.value;
             return (
@@ -28,8 +28,8 @@ export default function Filters({ labs, lab, status, counts }) {
                 <Link
                   href={href({ lab, status: tab.value })}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-9 items-center gap-2 rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors duration-150 ${
-                    active ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                  className={`flex min-h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium whitespace-nowrap transition-colors duration-150 ${
+                    active ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-white/70 hover:text-slate-900"
                   }`}
                 >
                   {tab.value && <span className={`h-1.5 w-1.5 rounded-full ${statusStyle(tab.value).dot}`} aria-hidden="true" />}

@@ -63,7 +63,7 @@ async function ReporterHome({ user }) {
                 message="Found a broken computer? Report it and follow the fix here."
               />
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-slate-900/[0.06]">
                 {open.slice(0, 3).map((r) => (
                   <OpenReportRow key={r.id} report={r} />
                 ))}
@@ -95,7 +95,7 @@ function OpenReportRow({ report: r }) {
         <StatusBadge status={r.status} />
       </div>
       {itRemark && (
-        <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
+        <p className="glass-inset mt-3 rounded-lg px-3 py-2 text-sm text-slate-700">
           <span className="font-medium text-slate-900">IT Support:</span> {itRemark}
         </p>
       )}
@@ -157,12 +157,12 @@ async function SupportHome({ user }) {
             {oldestFirst.length === 0 ? (
               <EmptyState bordered={false} title="Nothing pending" message="Every report has been picked up." />
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-slate-900/[0.06]">
                 {oldestFirst.slice(0, 5).map((r) => (
                   <li key={r.id}>
                     <Link
                       href={`/dashboard/reports/${r.id}`}
-                      className="group flex items-center justify-between gap-4 px-4 py-3.5 transition-colors duration-150 hover:bg-slate-50 sm:px-5"
+                      className="group flex items-center justify-between gap-4 px-4 py-3.5 transition-colors duration-150 hover:bg-white/60 sm:px-5"
                     >
                       <div className="min-w-0">
                         <p className="truncate font-medium text-slate-900 group-hover:text-brand-700">{r.issueType}</p>

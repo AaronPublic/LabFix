@@ -13,7 +13,7 @@ export default function ReportsTable({ reports }) {
       {/* Desktop / tablet table */}
       <div className={`hidden overflow-hidden md:block ${cardClass}`}>
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50/70 text-xs text-slate-500">
+          <thead className="border-b border-slate-900/[0.06] bg-white/40 text-xs text-slate-500">
             <tr>
               <th scope="col" className="px-5 py-3 font-medium">Report</th>
               <th scope="col" className="px-4 py-3 font-medium">Issue</th>
@@ -26,9 +26,9 @@ export default function ReportsTable({ reports }) {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-slate-900/[0.06]">
             {reports.map((r) => (
-              <tr key={r.id} className="group transition-colors duration-150 hover:bg-slate-50">
+              <tr key={r.id} className="group transition-colors duration-150 hover:bg-white/60">
                 <td className="px-5 py-3.5">
                   <Link href={reportHref(r.id)} className="font-mono text-[13px] font-medium text-slate-900 group-hover:text-brand-700">
                     {r.id}
@@ -65,7 +65,7 @@ export default function ReportsTable({ reports }) {
       <ul className="space-y-2.5 md:hidden">
         {reports.map((r) => (
           <li key={r.id}>
-            <Link href={reportHref(r.id)} className={`block p-4 transition-colors duration-150 active:bg-slate-50 ${cardClass}`}>
+            <Link href={reportHref(r.id)} className={`block p-4 transition-colors duration-150 active:bg-white/80 ${cardClass}`}>
               <div className="flex items-start justify-between gap-3">
                 <p className="font-medium text-slate-900">{r.issueType}</p>
                 <StatusBadge status={r.status} />

@@ -50,13 +50,13 @@ export default async function MyReportsPage() {
                 </div>
                 <p className="mt-3 line-clamp-2 text-sm text-slate-700">{r.description}</p>
                 {itRemark && (
-                  <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
+                  <p className="glass-inset mt-3 rounded-lg px-3 py-2 text-sm text-slate-700">
                     <span className="font-medium text-slate-900">IT Support:</span> {itRemark}
                   </p>
                 )}
                 <div className="mt-auto pt-5">
                   <StatusProgress status={r.status} />
-                  <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
+                  <p className="mt-3 border-t border-slate-900/[0.06] pt-3 text-xs text-slate-500">
                     Reported {formatDate(r.createdAt)} · updated <RelativeTime iso={r.updatedAt} />
                   </p>
                 </div>

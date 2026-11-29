@@ -5,7 +5,7 @@ import RelativeTime from "./RelativeTime";
 
 export default function ActivityList({ items }) {
   return (
-    <ol className="divide-y divide-slate-100">
+    <ol className="divide-y divide-slate-900/[0.06]">
       {items.map((item) => (
         <li key={`${item.reportId}-${item.at}`} className="flex gap-3 px-4 py-3 sm:px-5">
           <span className={`mt-[7px] h-2 w-2 shrink-0 rounded-full ${statusStyle(item.status).dot}`} aria-hidden="true" />
